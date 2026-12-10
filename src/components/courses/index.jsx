@@ -12,6 +12,8 @@ const CoursesPage = () => {
     queryFn: getAllCourses,
   });
 
+  console.log(data);
+
   const [courseInfo, setCourseInfo] = useState([]);
 
   useEffect(() => {

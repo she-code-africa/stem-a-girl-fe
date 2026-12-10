@@ -1,61 +1,76 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import GlobalLayout from "../layouts/GlobalLayout";
 import { Link, useNavigate } from "react-router-dom";
 import singinImg from "../../assets/images/signInBg.png";
 import ArrowLeft from "../shared-components/icons/ArrowLeft";
 import CustomInput from "../shared-components/inputs/CustomInput";
 import CustomPasswordInput from "../shared-components/inputs/CustomPassword";
+import { loginUser } from "../../services/mutations";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast, ToastContainer } from "react-toastify";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+
+const schema = yup
+  .object({
+    username: yup.string().required("Please enter your username."),
+    password: yup.string().required("Please enter your password."),
+  })
+  .required();
+
+const DEFAULT_VALUES = {
+  username: "",
+  password: "",
+};
 
 const SignIn = () => {
+  const queryClient = useQueryClient();
   const navigate = useNavigate();
 
-  const [formValues, setFormValues] = useState({
-    username: "",
-    password: "",
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+    watch,
+  } = useForm({
+    resolver: yupResolver(schema),
+    defaultValues: DEFAULT_VALUES,
   });
-  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const [username, password] = watch(["username", "password"]);
+
   const [error, setError] = useState("");
 
-  const handleChange = (field) => (e) => {
-    const value = e.target.value;
-    setFormValues((prev) => ({ ...prev, [field]: value }));
-    if (error) setError(""); // clear the error as soon as they start fixing it
-  };
-
-  const isDisabled =
-    !formValues.username.trim() || !formValues.password || isSubmitting;
-
-  const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (isDisabled) return;
-
-    setIsSubmitting(true);
-    setError("");
-
-    try {
-      // TODO: replace this with your real login request, for example:
-      // const data = await loginUser({
-      //   username: formValues.username.trim(),
-      //   password: formValues.password,
-      // });
-      // localStorage.setItem("token", data.token);
-      console.log("Logging in with:", {
-        username: formValues.username.trim(),
+  const { mutate: loginUserMutation, isPending } = useMutation({
+    mutationFn: loginUser,
+    onSuccess: async (data) => {
+      localStorage.setItem("accessToken", data.token);
+      await queryClient.invalidateQueries({ queryKey: ["me"] });
+      toast.success("Login successful.", {
+        position: "top-right",
       });
+      navigate("/courses");
+    },
+    onError: (error) => {
+      setError(error?.response?.data?.message || "Failed to log in user.");
+    },
+  });
 
-      navigate("/dashboard"); // change to wherever users should land after login
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          "Invalid username or password. Please try again.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+  const isDisabled = !username?.trim() || !password || isPending;
+
+  const onSubmit = (data) => {
+    const payload = {
+      username: data.username,
+      password: data.password,
+    };
+
+    loginUserMutation(payload);
   };
 
   return (
     <>
+      <ToastContainer />
       <GlobalLayout>
         <section className="w-full bg-[#FDF2F8]">
           <div className="min-h-screen w-full flex">
@@ -78,16 +93,18 @@ const SignIn = () => {
                   Log in to continue learning
                 </p>
 
-                <form className="mt-12 w-full" onSubmit={handleSubmit}>
+                <form
+                  className="mt-12 w-full"
+                  onSubmit={handleSubmit(onSubmit)}
+                >
                   <div className="w-full space-y-3">
                     <CustomInput
                       name="username"
                       label="Username"
                       type="text"
-                      placeholder="Enter your username"
-                      value={formValues.username}
-                      onChange={handleChange("username")}
-                      autoComplete="username"
+                      placeholder="Choose a username"
+                      register={register}
+                      errors={errors.username}
                     />
 
                     <div className="w-full">
@@ -95,9 +112,8 @@ const SignIn = () => {
                         name="password"
                         label="Password"
                         placeholder="Enter your password"
-                        value={formValues.password}
-                        onChange={handleChange("password")}
-                        autoComplete="current-password"
+                        register={register}
+                        errors={errors.password}
                       />
 
                       <div className="mt-2 w-full flex justify-end">
@@ -122,7 +138,7 @@ const SignIn = () => {
                     type="submit"
                     disabled={isDisabled}
                   >
-                    {isSubmitting ? "Logging in..." : "Log in"}
+                    {isPending ? "Logging in..." : "Log in"}
                   </button>
                 </form>
 

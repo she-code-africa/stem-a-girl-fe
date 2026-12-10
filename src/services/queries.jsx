@@ -1,7 +1,7 @@
 import axios from "axios";
+import api from "./api";
 
 const baseURL = process.env.REACT_APP_API_URL;
-
 
 export const getReports = async () => {
   const programs = await axios.get(
@@ -11,26 +11,39 @@ export const getReports = async () => {
   return programs.data.data;
 };
 
-
 export const getAllTestimonials = async () => {
-  const testimonials = await axios.get(`${baseURL}api/testimonials`);
-  return testimonials.data.data;
+  // const testimonials = await axios.get(`${baseURL}api/testimonials`);
+  // return testimonials.data.data;
+  return [];
 };
-
 
 // courses
 export const getAllCourses = async () => {
-  const courses = await axios.get(`${baseURL}api/course`);
-
-  return courses.data.data;
+  return api.get("/api/courses");
 };
 
 export const getACourse = async (courseID) => {
-  const course = await axios.get(`${baseURL}api/course/${courseID}`);
-  return course.data.data;
+  // const course = await axios.get(`${baseURL}api/course/${courseID}`);
+  // return course.data.data;
+
+  return api.get(`/api/course/${courseID}`);
 };
 //outreach
 export const getOutreach = async () => {
-  const outreach = await axios.get(`${baseURL}api/outreach`);
-  return outreach?.data?.data;
+  // const outreach = await axios.get(`${baseURL}api/outreach`);
+  // return outreach?.data?.data;
+
+  return [];
+};
+
+// authentication
+
+export const getMe = async () => {
+  return api.get("/api/auth/me");
+};
+
+export const validateResetLink = async (token) => {
+  return api.get("/api/auth/reset-password/validate", {
+    params: { token },
+  });
 };

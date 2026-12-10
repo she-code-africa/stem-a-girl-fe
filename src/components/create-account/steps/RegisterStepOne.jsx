@@ -2,10 +2,9 @@ import { Country } from "country-state-city";
 import registerImg from "../../../assets/images/registerBg.png";
 import ArrowLeft from "../../shared-components/icons/ArrowLeft";
 import CustomSelect from "../../shared-components/inputs/CustomSelect";
-import AdultOnboarding from "./above-17";
-import UnderAgeOnboarding from "./under-18";
+import AccountOnboarding from "./AccountOnboarding";
 
-const months = [
+const MONTHS = [
   "January",
   "February",
   "March",
@@ -21,141 +20,194 @@ const months = [
 ];
 
 const START_YEAR = 1950;
-const currentYear = new Date().getFullYear();
-const years = Array.from({ length: currentYear - START_YEAR + 1 }, (_, i) =>
-  String(currentYear - i),
+const CURRENT_YEAR = new Date().getFullYear();
+
+const YEARS = Array.from({ length: CURRENT_YEAR - START_YEAR + 1 }, (_, i) =>
+  String(CURRENT_YEAR - i),
 );
 
+const COUNTRIES = Country.getAllCountries().map((country) => country.name);
+
 const RegisterStepOne = ({
-  setContinueToSignUp,
-  formValues,
-  setFormValues,
+  steps,
   setSteps,
   next,
-  steps,
   isAdult,
+  handleRegisterUser,
+  isPending,
+  form,
 }) => {
-  const countries = Country.getAllCountries();
+  const {
+    watch,
+    setValue,
+    formState: { errors },
+  } = form;
 
-  const handleGoBack = () => {
-    setContinueToSignUp(false);
-    setSteps(0);
+  const [country, month, year] = watch(["country", "month", "year"]);
+
+  const handleSelectChange = (field) => (value) => {
+    setValue(field, value, {
+      shouldValidate: true,
+      shouldDirty: true,
+      shouldTouch: true,
+    });
   };
 
-  const isDisabled =
-    !formValues.country || !formValues.month || !formValues.year;
+  const isDisabled = !country || !month || !year;
+
+  const handleNext = async (e) => {
+    e.preventDefault();
+    await next();
+  };
 
   return (
-    <>
-      <section className="w-full bg-[#FDF2F8]">
-        <div className="min-h-screen w-full flex">
-          <section className="w-full bg-white min-h-screen flex items-center justify-center ">
-            {steps === 1 && (
-              <div className="w-[90%] sm:w-full max-w-[448px] mx-auto">
-                <button
-                  className="flex font-medium font-figtree text-primaryPink w-full max-w-[86px] gap-1 items-center justify-center cursor-pointer"
-                  onClick={handleGoBack}
-                >
-                  <ArrowLeft />
-                  Go back
-                </button>
+    <section className="w-full bg-[#FDF2F8]">
+      <div className="min-h-screen w-full flex">
+        <section className="w-full bg-white min-h-screen flex items-center justify-center">
+          {steps === 1 && (
+            <div className="w-[90%] sm:w-full max-w-[448px] mx-auto">
+              <button
+                type="button"
+                className="flex font-medium font-figtree text-primaryPink w-full max-w-[86px] gap-1 items-center justify-center cursor-pointer"
+                onClick={() => setSteps(0)}
+              >
+                <ArrowLeft />
+                Go back
+              </button>
 
-                <h3 className="mt-[30px] font-figtree text-black font-extrabold text-2xl sm:text-[32px] md:text-[36px]">
-                  Ready to learn?
-                </h3>
+              <h3 className="mt-[30px] font-figtree text-black font-extrabold text-2xl sm:text-[32px] md:text-[36px]">
+                Ready to learn?
+              </h3>
 
-                <form className="mt-12 w-full">
-                  <div className="w-full space-y-3">
+              <form className="mt-12 w-full" onSubmit={handleNext}>
+                <div className="w-full space-y-3">
+                  <div>
                     <CustomSelect
                       name="country"
                       label="Country"
                       placeholder="Select Country"
-                      options={countries.map((country) => country.name)}
+                      options={COUNTRIES}
                       isSearch={true}
                       searchPlaceholder="Search for country"
-                      onChange={(VAL) =>
-                        setFormValues((prev) => ({ ...prev, country: VAL }))
-                      }
+                      value={country}
+                      onChange={handleSelectChange("country")}
                     />
 
-                    <section className="w-full">
-                      <label
-                        htmlFor="age"
-                        className="capitalize text-[#211F1F] text-base font-figtree"
-                      >
-                        age
-                      </label>
-                      <div className="w-full grid sm:grid-cols-2 gap-3 ">
+                    {errors.country && (
+                      <p className="text-red-500 text-sm mt-1">
+                        {errors.country.message}
+                      </p>
+                    )}
+                  </div>
+
+                  <section className="w-full">
+                    <p className="capitalize text-[#211F1F] text-base font-figtree">
+                      Age
+                    </p>
+
+                    <div className="w-full grid sm:grid-cols-2 gap-3">
+                      <div>
                         <CustomSelect
                           name="month"
                           label=""
                           placeholder="Month"
-                          options={months}
-                          onChange={(VAL) =>
-                            setFormValues((prev) => ({ ...prev, month: VAL }))
-                          }
+                          options={MONTHS}
+                          value={month}
+                          onChange={handleSelectChange("month")}
                         />
+
+                        {errors.month && (
+                          <p className="text-red-500 text-sm mt-1">
+                            {errors.month.message}
+                          </p>
+                        )}
+                      </div>
+
+                      <div>
                         <CustomSelect
                           name="year"
                           label=""
                           placeholder="Year"
-                          options={years}
-                          onChange={(VAL) =>
-                            setFormValues((prev) => ({ ...prev, year: VAL }))
-                          }
+                          options={YEARS}
+                          value={year}
+                          onChange={handleSelectChange("year")}
                         />
+
+                        {errors.year && (
+                          <p className="text-red-500 text-sm mt-1">
+                            {errors.year.message}
+                          </p>
+                        )}
                       </div>
-                    </section>
-                  </div>
-                  <button
-                    className="cursor-pointer mt-10 w-full bg-primaryPink hover:bg-primaryBtnHover duration-300 transition-colors rounded-[30px] h-[55px] disabled:bg-[#FDC0E3] disabled:text-[#434343] disabled:cursor-not-allowed text-base text-white font-figtree flex items-center justify-center"
-                    type="button"
-                    disabled={isDisabled}
-                    onClick={next}
-                  >
-                    Next
-                  </button>
-                </form>
+                    </div>
+                  </section>
+                </div>
 
-                <p className="mt-4 w-full text-center font-semibold text-base font-figtree text-[#333333]">
-                  Already have an account?{" "}
-                  <a href="/sign-in" className="text-primaryPink">
-                    Sign in
-                  </a>
-                </p>
-              </div>
-            )}
+                <button
+                  className="cursor-pointer mt-10 w-full bg-primaryPink hover:bg-primaryBtnHover duration-300 transition-colors rounded-[30px] h-[55px] disabled:bg-[#FDC0E3] disabled:text-[#434343] disabled:cursor-not-allowed text-base text-white font-figtree flex items-center justify-center"
+                  type="submit"
+                  disabled={isDisabled}
+                >
+                  Next
+                </button>
+              </form>
 
-            {steps === 2 && isAdult && (
-              <div className="w-[90%] sm:w-full max-w-[448px] mx-auto">
-                <AdultOnboarding
-                  formValues={formValues}
-                  setFormValues={setFormValues}
-                  goBack={() => setSteps(1)}
-                />
-              </div>
-            )}
+              <p className="mt-4 w-full text-center font-semibold text-base font-figtree text-[#333333]">
+                Already have an account?{" "}
+                <a href="/sign-in" className="text-primaryPink">
+                  Sign in
+                </a>
+              </p>
+            </div>
+          )}
 
-            {steps === 2 && !isAdult && (
-              <div className="w-[90%] sm:w-full max-w-[455px] mx-auto">
-                <UnderAgeOnboarding
-                  formValues={formValues}
-                  setFormValues={setFormValues}
-                  goBack={() => setSteps(1)}
-                />
-              </div>
-            )}
-          </section>
-          <section className="w-full h-full hidden xl:block">
-            <img
-              src={registerImg}
-              className="w-full h-full object-cover"
-              alt="Register"
-            />
-          </section>
-        </div>
-      </section>
-    </>
+          {/* {steps === 2 && isAdult && (
+            <div className="w-[90%] sm:w-full max-w-[448px] mx-auto">
+              <AdultOnboarding
+                goBack={() => setSteps(1)}
+                isPending={isPending}
+                handleRegisterAdult={handleRegisterAdult}
+                handleSubmit={handleSubmit}
+                register={register}
+                errors={errors}
+                watch={watch}
+                trigger={trigger}
+              />
+            </div>
+          )}
+
+          {steps === 2 && !isAdult && (
+            <div className="w-[90%] sm:w-full max-w-[455px] mx-auto">
+              <UnderAgeOnboarding
+                formValues={underAgeFormValues}
+                setFormValues={setUnderAgeFormValues}
+                goBack={() => setSteps(1)}
+              />
+            </div>
+          )} */}
+
+          {steps === 2 && (
+            <div className="w-[90%] sm:w-full max-w-[448px] mx-auto">
+              <AccountOnboarding
+                isAdult={isAdult}
+                goBack={() => setSteps(1)}
+                isPending={isPending}
+                handleRegisterUser={handleRegisterUser}
+                form={form}
+              />
+            </div>
+          )}
+        </section>
+
+        <section className="w-full h-full hidden xl:block">
+          <img
+            src={registerImg}
+            className="w-full h-full object-cover"
+            alt="Register"
+          />
+        </section>
+      </div>
+    </section>
   );
 };
 

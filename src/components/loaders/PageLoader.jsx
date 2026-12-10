@@ -11,7 +11,7 @@ const PageLoader = () => {
               src={scaLogo}
               alt="sca-logo"
               loading="eager"
-              fetchPriority="high"
+              fetchpriority="high"
               className="w-full h-full object-contain"
             />
           </figure>

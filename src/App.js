@@ -57,16 +57,13 @@ function App() {
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
           <Route path="/consent" element={<ConsentPageComponent />} />
-          <Route path="/new-password" element={<NewPasswordPage />} />
+          <Route path="/reset-password/:id" element={<NewPasswordPage />} />
           <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route
             path="/account-deactivated"
             element={<AccountDeactivatedPage />}
           />
-          <Route
-            path="/certificates"
-            element={<Certificates />}
-          />
+          <Route path="/certificates" element={<Certificates />} />
 
           <Route path="/courses" element={<Courses />} />
           <Route path="/stem-clubs" element={<StemClubs />} />

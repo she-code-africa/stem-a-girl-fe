@@ -2,19 +2,23 @@ import Axios from "axios";
 import CustomHttpError from "./errors";
 
 const api = Axios.create({
+  baseURL: process.env.REACT_APP_API_URL,
   withCredentials: false,
 });
 
 api.interceptors.request.use(
   function (config) {
-    // show loader here
+    const token = localStorage.getItem("accessToken");
+
+    if (token) {
+      config.headers.Authorization = `Bearer ${token}`;
+    }
+
     return config;
   },
   function (error) {
-    // hide loader here
-    // Do something with request error
     return Promise.reject(error);
-  }
+  },
 );
 
 api.interceptors.response.use(
@@ -33,8 +37,8 @@ api.interceptors.response.use(
             statusCode: 0,
             responseText:
               "Error occured while sending the request, please check your internet settings",
-          }
-        )
+          },
+        ),
       );
     }
     if (err.response.status === 401) {
@@ -44,7 +48,7 @@ api.interceptors.response.use(
         new CustomHttpError("User session has expired!", {
           statusCode: err.response.status,
           responseText: "User session has expired!",
-        })
+        }),
       );
     }
     // if (err.response.status >= 400) {
@@ -57,7 +61,7 @@ api.interceptors.response.use(
           responseText: err.response.data.error,
           payload: null,
           responseCode: null,
-        })
+        }),
       );
     }
     // Any status codes that falls outside the range of 2xx cause this function to trigger
@@ -68,9 +72,9 @@ api.interceptors.response.use(
         responseText:
           err.response.data.message ||
           "Error occured while sending the request",
-      })
+      }),
     );
-  }
+  },
 );
 
 export default api;

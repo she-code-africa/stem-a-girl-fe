@@ -2,8 +2,10 @@ import React, { useEffect, useState } from "react";
 import NavigationBar from "../navbar";
 import Footer from "../footer";
 import { FaArrowUp } from "react-icons/fa6";
+import useUserProfile from "../hooks/useUserProfile";
 
 const GlobalLayout = ({ children }) => {
+  const { user, isLoading } = useUserProfile();
   const [showGoTop, setShowGoTop] = useState(false);
 
   const handleScrollUp = () => {
@@ -25,7 +27,7 @@ const GlobalLayout = ({ children }) => {
 
   return (
     <div className="flex flex-col min-h-screen">
-      <NavigationBar />
+      <NavigationBar user={user} loadingUserInfo={isLoading} />
 
       <main className="flex-1  w-full text-sealBrown">{children}</main>
 

@@ -65,6 +65,7 @@ const CoursePageHero = ({
   progress,
   user,
   loadingUserData,
+  slug,
 }) => {
   const [avatar, setAvatar] = useState(defaultAvatar);
   return (
@@ -83,6 +84,7 @@ const CoursePageHero = ({
             avatars={avatars}
             setAvatar={setAvatar}
             user={user}
+            slug={slug}
           />
         )}
 

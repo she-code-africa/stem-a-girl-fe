@@ -11,12 +11,14 @@ const RoadMapSection = ({
   user,
   isLoading,
   account,
+  slug
 }) => {
   const [selectedLesson, setSelectedLesson] = useState(null);
 
   const saveCourseName = () => {
     try {
       sessionStorage.setItem("selectedCourseName", courseName || "");
+      sessionStorage.setItem("selectedCourseSlug", slug || "");
     } catch (e) {
       // storage can be blocked in some browsers; router state still works
     }
@@ -100,7 +102,7 @@ const RoadMapSection = ({
 
                   <Link
                     to="/register"
-                    state={{ courseName }}
+                    state={{ courseName,slug }}
                     onClick={saveCourseName}
                     className="w-full mt-[18px] flex items-center font-figtree text-base justify-center rounded-[30px] h-[55px] bg-primaryPink text-white duration-300 transition-colors hover:bg-primaryBtnHover"
                   >
@@ -129,7 +131,7 @@ const RoadMapSection = ({
               {user ? (
                 <Link
                   to="/certificates"
-                  state={{ courseName }}
+                  state={{ courseName, slug }}
                   onClick={saveCourseName}
                   className="w-full mt-[18px] flex items-center font-figtree text-base justify-center rounded-[30px] h-[55px] bg-primaryPink text-white duration-300 transition-colors hover:bg-primaryBtnHover"
                 >
@@ -138,7 +140,7 @@ const RoadMapSection = ({
               ) : (
                 <Link
                   to="/register"
-                  state={{ courseName }}
+                  state={{ courseName,slug }}
                   onClick={saveCourseName}
                   className="w-full mt-[18px] flex items-center font-figtree text-base justify-center rounded-[30px] h-[55px] bg-primaryPink text-white duration-300 transition-colors hover:bg-primaryBtnHover"
                 >

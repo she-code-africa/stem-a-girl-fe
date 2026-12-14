@@ -28,6 +28,7 @@ const CodingPageComponent = ({ isLoadingCourse, courseData }) => {
           isLoadingCourse ? "Loading..." : courseData.totalLessons
         }
         progress={0}
+        slug={isLoadingCourse ? "" : courseData?.slug}
       />
 
       {isLoadingCourse ? (
@@ -36,6 +37,7 @@ const CodingPageComponent = ({ isLoadingCourse, courseData }) => {
         <RoadMapSection
           courseData={courseData.modules}
           courseName={courseData.title}
+          slug={courseData.slug}
           user={user}
           isLoading={isLoading}
           account={account}

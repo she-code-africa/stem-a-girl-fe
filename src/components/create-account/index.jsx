@@ -92,6 +92,16 @@ const CreateAccountPage = () => {
       }
     })();
 
+  const courseSlug =
+    location.state?.slug ||
+    (() => {
+      try {
+        return sessionStorage.getItem("selectedCourseSlug");
+      } catch {
+        return null;
+      }
+    })();
+
   const handleShowNextScreen = async () => {
     const isValid = await trigger(["country", "month", "year"]);
 
@@ -122,7 +132,7 @@ const CreateAccountPage = () => {
       toast.success("Registration successful.", {
         position: "top-right",
       });
-      navigate("/courses");
+      navigate(courseSlug ? `/course/${courseSlug}` : "/courses");
     },
 
     onError: (error) => {
@@ -170,7 +180,9 @@ const CreateAccountPage = () => {
           <div className="w-full min-h-screen bg-[#FDF2F8] py-20 flex items-center justify-center">
             <div className="w-[90%] xl:w-full max-w-[650px] mx-auto bg-white rounded-[23.94px] px-6 py-[27px] sm:py-[54px] lg:py-[108px] sm:px-[35px]">
               <h4 className="font-semibold font-figtree text-2xl sm:text-[32px] text-black text-center">
-                You're about to enroll in
+                {courseName
+                  ? "You're about to enroll in"
+                  : "You're about to register"}
               </h4>
 
               <h3 className="my-2 font-figtree uppercase text-[28px] sm:text-[32px] text-center font-semibold text-primaryPink">
@@ -178,9 +190,9 @@ const CreateAccountPage = () => {
               </h3>
 
               <p className="font-medium font-figtree text-center text-lg sm:text-xl sm:px-[37px]">
-                Once you create your account, you’ll be enrolled in this course
-                and won’t be able to enroll in another course while your
-                enrollment is active.
+                {courseName
+                  ? "Once you create your account, you’ll be enrolled in  this course and won’t be able to enroll in another course while your enrollment is active."
+                  : "Once you create your account, you'll be able to enroll into a course and have full access. You won't be able to enroll in another course while your enrollment is active."}
               </p>
 
               <div className="mt-[25px] w-full max-w-[448px] mx-auto space-y-4">

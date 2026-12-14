@@ -36,6 +36,7 @@ const CodingPageComponent = ({ isLoadingCourse, courseData }) => {
         <RoadMapSection
           courseData={courseData.modules}
           courseName={courseData.title}
+          slug={courseData.slug}
           user={user}
           isLoading={isLoading}
           account={account}

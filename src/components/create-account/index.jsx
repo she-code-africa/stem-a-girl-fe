@@ -92,6 +92,16 @@ const CreateAccountPage = () => {
       }
     })();
 
+  const courseSlug =
+    location.state?.slug ||
+    (() => {
+      try {
+        return sessionStorage.getItem("selectedCourseSlug");
+      } catch {
+        return null;
+      }
+    })();
+
   const handleShowNextScreen = async () => {
     const isValid = await trigger(["country", "month", "year"]);
 
@@ -122,7 +132,7 @@ const CreateAccountPage = () => {
       toast.success("Registration successful.", {
         position: "top-right",
       });
-      navigate("/courses");
+      navigate(courseSlug ? `/course/${courseSlug}` : "/courses");
     },
 
     onError: (error) => {

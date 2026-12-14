@@ -1,6 +1,6 @@
 import { useState } from "react";
 import GlobalLayout from "../layouts/GlobalLayout";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import singinImg from "../../assets/images/signInBg.png";
 import ArrowLeft from "../shared-components/icons/ArrowLeft";
 import CustomInput from "../shared-components/inputs/CustomInput";
@@ -25,6 +25,7 @@ const DEFAULT_VALUES = {
 };
 
 const SignIn = () => {
+  const location = useLocation();
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -42,6 +43,16 @@ const SignIn = () => {
 
   const [error, setError] = useState("");
 
+  const courseSlug =
+    location.state?.slug ||
+    (() => {
+      try {
+        return sessionStorage.getItem("selectedCourseSlug");
+      } catch {
+        return null;
+      }
+    })();
+
   const { mutate: loginUserMutation, isPending } = useMutation({
     mutationFn: loginUser,
     onSuccess: async (data) => {
@@ -50,7 +61,7 @@ const SignIn = () => {
       toast.success("Login successful.", {
         position: "top-right",
       });
-      navigate("/courses");
+      navigate(courseSlug ? `/course/${courseSlug}` : "/courses");
     },
     onError: (error) => {
       setError(error?.response?.data?.message || "Failed to log in user.");

@@ -28,6 +28,7 @@ const CodingPageComponent = ({ isLoadingCourse, courseData }) => {
           isLoadingCourse ? "Loading..." : courseData.totalLessons
         }
         progress={0}
+        slug={isLoadingCourse ? "" : courseData?.slug}
       />
 
       {isLoadingCourse ? (

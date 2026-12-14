@@ -31,7 +31,7 @@ const AvatarLoader = () => {
   );
 };
 
-const ProfileDropdown = ({ avatar, avatars, user }) => {
+const ProfileDropdown = ({ avatar, avatars, user, slug }) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
 
@@ -56,7 +56,12 @@ const ProfileDropdown = ({ avatar, avatars, user }) => {
 
       queryClient.setQueryData(["me"], null);
 
-      navigate("/sign-in", { replace: true });
+      navigate("/sign-in", {
+        replace: true,
+        state: {
+          slug,
+        },
+      });
     },
   });
 

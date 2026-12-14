@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FaPlay } from "react-icons/fa6";
 import { MdOutlineFileDownload } from "react-icons/md";
 import { IoMdClose } from "react-icons/io";
@@ -6,19 +6,8 @@ import LessonModal from "../../../../modals/LessonModal";
 import VideoViewer from "./VideoViewer";
 import thumbnail from "../../../../../assets/images/SCA-Badge-hero.png";
 
-const LessonCard = ({
-  lesson,
-
-  selectedLesson,
-  setSelectedLesson,
-}) => {
-  const [isDisabled, setIsDisabled] = useState(false);
+const LessonCard = ({ lesson, selectedLesson, setSelectedLesson }) => {
   const [showLesson, setShowLesson] = useState(false);
-
-  useEffect(() => {
-    const disableLink = !lesson.completed && lesson.status === "inComplete";
-    setIsDisabled(disableLink);
-  }, [lesson.completed, lesson.status]);
 
   const handleCloseModal = () => {
     setShowLesson(false);
@@ -34,7 +23,9 @@ const LessonCard = ({
   return (
     <>
       <section className="mt-4 w-full border border-[#E5E7EB] shadow-[0_1px_2px_-1px_rgba(0,0,0,0.1),0_1px_3px_0px_rgba(0,0,0,0.1)] p-5 md:p-[26px] rounded-[14px] ">
-        <div className={`w-full opacity-100 grayscale-0 `}>
+        <div
+          className={`w-full ${lesson.locked ? "opacity-50 grayscale" : "opacity-100 grayscale-0 "}`}
+        >
           <div
             className={`w-full flex md:mt-0 mt-3 flex-col-reverse md:flex-row md:items-center  gap-5 `}
           >
@@ -50,8 +41,8 @@ const LessonCard = ({
               />
 
               <button
-                className="absolute w-9 h-9 rounded-full top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 flex items-center justify-center bg-primaryPink"
-                disabled={isDisabled}
+                className="absolute w-9 h-9 rounded-full top-1/2 -translate-y-1/2 left-1/2 -translate-x-1/2 flex items-center justify-center bg-primaryPink disabled:cursor-not-allowed"
+                disabled={lesson.locked}
                 onClick={handleOpenModal}
               >
                 <FaPlay className="text-white text-[15px]" />
@@ -106,9 +97,9 @@ const LessonCard = ({
                       href={resource.url}
                       target="_blank"
                       download={resource.title}
-                      className={`py-2.5 px-5 rounded-[100px] overflow-hidden border border-[#E9E1E6] flex items-center capitalize justify-center font-inter text-sm ${isDisabled && "cursor-not-allowed"}`}
+                      className={`py-2.5 px-5 rounded-[100px] overflow-hidden border border-[#E9E1E6] flex items-center capitalize justify-center font-inter text-sm ${lesson.locked && "cursor-not-allowed"}`}
                       onClick={(e) => {
-                        if (isDisabled) {
+                        if (lesson.locked) {
                           e.preventDefault();
                         }
                       }}

@@ -3,7 +3,10 @@ import { Link, useNavigate } from "react-router-dom";
 import SignOut from "../../icons/SignOut";
 import ArrowLeft from "../../icons/ArrowLeft";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { logoutUser } from "../../../../services/mutations";
+import {
+  logoutUser,
+  changeAvatar as updateUserAvatar,
+} from "../../../../services/mutations";
 
 const menuItems = [
   {
@@ -20,11 +23,30 @@ const menuItems = [
   },
 ];
 
-const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
+const AvatarLoader = () => {
+  return (
+    <span className="absolute inset-0 bg-white/70 rounded-full flex items-center justify-center">
+      <span className="w-5 h-5 border-[3px] border-[#FDC0E3] border-t-primaryPink rounded-full animate-spin" />
+    </span>
+  );
+};
+
+const ProfileDropdown = ({ avatar, avatars, user }) => {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+
+  const [openDropdown, setOpendropdown] = useState(false);
+  const [changeAvatar, setChangeAvatar] = useState(false);
+
+  const wrapperRef = useRef(null);
+
+  // Use the user's saved avatar or the default avatar
+  const currentAvatar = user?.avatar || avatar;
+
+  // LOGOUT MUTATION
   const { mutate: logOut, isPending } = useMutation({
     mutationFn: logoutUser,
+
     onSuccess: async () => {
       localStorage.removeItem("accessToken");
 
@@ -37,9 +59,89 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
       navigate("/sign-in", { replace: true });
     },
   });
-  const [openDropdown, setOpendropdown] = useState(false);
-  const [changeAvatar, setChangeAvatar] = useState(false);
-  const wrapperRef = useRef(null);
+
+  // CHANGE AVATAR MUTATION
+  const {
+    mutate: changeUserAvatar,
+    isPending: loading,
+    variables,
+    error: avatarError,
+    reset: resetAvatarMutation,
+  } = useMutation({
+    mutationFn: async ({ item, userId }) => {
+      // Retrieve the selected image
+      const response = await fetch(item);
+
+      if (!response.ok) {
+        throw new Error("Unable to load the selected avatar.");
+      }
+
+      // Convert the image into binary data
+      const blob = await response.blob();
+
+      // Get the image extension
+      const extension = blob.type.split("/")[1] || "png";
+
+      // Create an image file
+      const file = new File([blob], `avatar.${extension}`, {
+        type: blob.type,
+      });
+
+      // Create the multipart form data
+      const payload = new FormData();
+
+      payload.append("avatar", file);
+
+      // Send the avatar file and user ID
+      return updateUserAvatar(payload, userId);
+    },
+
+    onSuccess: async (updatedUser, variables) => {
+      // Cancel any ongoing user profile requests
+      await queryClient.cancelQueries({
+        queryKey: ["me"],
+      });
+
+      // Update the cached user profile
+      if (updatedUser?.avatar) {
+        queryClient.setQueryData(["me"], (oldData) => {
+          if (!oldData?.user) return oldData;
+
+          const cachedUserId = oldData.user.id || oldData.user._id;
+
+          if (cachedUserId !== variables.userId) {
+            return oldData;
+          }
+
+          return {
+            ...oldData,
+            user: {
+              ...oldData.user,
+              avatar: updatedUser.avatar,
+            },
+          };
+        });
+      }
+
+      // Retrieve the latest user profile from the backend
+      await queryClient.invalidateQueries({
+        queryKey: ["me"],
+      });
+    },
+
+    retry: false,
+  });
+
+  const handleChangeUserAvatar = (item) => {
+    const userId = user?.id || user?._id;
+
+    if (!userId || loading || isPending) return;
+
+    changeUserAvatar({
+      item,
+      userId,
+    });
+  };
 
   const closeDropdown = () => {
     setChangeAvatar(false);
@@ -51,7 +153,7 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
     setOpendropdown((prev) => !prev);
   };
 
-  // Close on outside click or Escape (only listens while the dropdown is open)
+  // Close on outside click or Escape
   useEffect(() => {
     if (!openDropdown) return;
 
@@ -74,6 +176,7 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
 
     return () => {
       document.removeEventListener("pointerdown", handlePointerDown);
+
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [openDropdown]);
@@ -93,16 +196,19 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
 
           <button
             type="button"
-            className="h-[50px] w-[50px] rounded-full overflow-hidden cursor-pointer"
+            className="relative h-[50px] w-[50px] shrink-0 rounded-full overflow-hidden cursor-pointer"
             onClick={handleToggleDropdown}
             aria-label="Open profile menu"
             aria-expanded={openDropdown}
+            aria-busy={loading}
           >
             <img
-              src={avatar}
+              src={currentAvatar}
               alt="User Avatar"
               className="w-full h-full object-cover"
             />
+
+            {loading && <AvatarLoader />}
           </button>
         </article>
 
@@ -110,7 +216,7 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
 
         {openDropdown && (
           <section className="w-full max-w-[301.25px] absolute right-0 top-full mt-3 font-figtree">
-            <div className="w-full bg-white rounded-[15px]  py-[15px] overflow-hidden px-4 sm:px-[18px]">
+            <div className="w-full bg-white rounded-[15px] py-[15px] overflow-hidden px-4 sm:px-[18px]">
               <article className="w-full flex items-center justify-between gap-[45px] ">
                 <div className="w-full max-w-[168px] min-w-0 flex flex-col gap-y-[0.5px] ">
                   <p
@@ -119,6 +225,7 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
                   >
                     {user.name}
                   </p>
+
                   <p
                     title={user.email}
                     className="truncate text-[#898A8D] text-base sm:text-lg font-light"
@@ -127,12 +234,17 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
                   </p>
                 </div>
 
-                <figure className="h-12 w-12 shrink-0 sm:h-[50px] sm:w-[50px] rounded-full overflow-hidden">
+                <figure
+                  className="relative h-12 w-12 shrink-0 sm:h-[50px] sm:w-[50px] rounded-full overflow-hidden"
+                  aria-busy={loading}
+                >
                   <img
-                    src={user.avatar ? user.avatar : avatar}
+                    src={currentAvatar}
                     alt="User Avatar"
                     className="w-full h-full object-cover"
                   />
+
+                  {loading && <AvatarLoader />}
                 </figure>
               </article>
 
@@ -149,30 +261,65 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
                   </p>
 
                   <div className="w-fit mx-auto mt-[11.64px] grid grid-cols-5 gap-y-[6.85px] gap-x-[16.53px]">
-                    {avatars.map((item, i) => (
-                      <button
-                        type="button"
-                        className={`w-[34.9px] h-[34.9px] overflow-hidden rounded-full ${
-                          item === avatar ? "ring-2 ring-primaryPink" : ""
-                        }`}
-                        key={i}
-                        onClick={() => setAvatar(item)}
-                        aria-pressed={item === avatar}
-                      >
-                        <img
-                          src={item}
-                          alt={`Avatar ${i + 1}`}
-                          className="w-full h-full object-cover"
-                        />
-                      </button>
-                    ))}
+                    {avatars.map((item, i) => {
+                      const isAvatarLoading =
+                        loading && variables?.item === item;
+
+                      const isSelected = item === currentAvatar;
+
+                      return (
+                        <button
+                          type="button"
+                          className={`relative w-[34.9px] h-[34.9px] overflow-hidden rounded-full cursor-pointer disabled:cursor-not-allowed ${
+                            isSelected ? "ring-2 ring-primaryPink" : ""
+                          } ${loading && !isAvatarLoading ? "opacity-50" : ""}`}
+                          key={i}
+                          onClick={() => handleChangeUserAvatar(item)}
+                          disabled={loading || isPending}
+                          aria-pressed={isSelected}
+                          aria-busy={isAvatarLoading}
+                          aria-label={`Select avatar ${i + 1}`}
+                        >
+                          <img
+                            src={item}
+                            alt={`Avatar ${i + 1}`}
+                            className="w-full h-full object-cover"
+                          />
+
+                          {isAvatarLoading && <AvatarLoader />}
+                        </button>
+                      );
+                    })}
                   </div>
+
+                  {/* AVATAR UPDATE ERROR */}
+                  {avatarError && (
+                    <p
+                      role="alert"
+                      className="mt-3 text-center text-primaryPink text-sm font-figtree"
+                    >
+                      {avatarError?.responseText ||
+                        avatarError?.response?.data?.message ||
+                        avatarError?.message ||
+                        "Unable to update your avatar. Please try again."}
+                    </p>
+                  )}
+
+                  {loading && (
+                    <p role="status" className="sr-only">
+                      Updating your avatar...
+                    </p>
+                  )}
 
                   <div className="w-full flex justify-center items-center mt-[14.25px]">
                     <button
                       type="button"
-                      className="w-full max-w-[85.46px] mx-auto flex items-center text-base sm:text-lg text-primaryPink font-medium justify-center gap-1"
-                      onClick={() => setChangeAvatar(false)}
+                      className="w-full max-w-[85.46px] mx-auto flex items-center text-base sm:text-lg text-primaryPink font-medium justify-center gap-1 disabled:opacity-50 disabled:cursor-not-allowed"
+                      disabled={loading}
+                      onClick={() => {
+                        resetAvatarMutation();
+                        setChangeAvatar(false);
+                      }}
                     >
                       <ArrowLeft />
                       Go back
@@ -184,7 +331,13 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
                   <button
                     type="button"
                     className="mt-[14.25px] w-full text-left rounded-xl hover:bg-[#F3F3F3] py-[7.5px] px-[8.44px] text-base sm:text-lg font-medium text-black"
-                    onClick={() => setChangeAvatar(true)}
+                    onClick={() => {
+                      if (!loading) {
+                        resetAvatarMutation();
+                      }
+
+                      setChangeAvatar(true);
+                    }}
                   >
                     Change avatar
                   </button>
@@ -211,10 +364,11 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
                   <button
                     type="button"
                     onClick={() => logOut()}
-                    disabled={isPending}
-                    className="mt-[14.25px] w-full flex items-center gap-[7.5px] rounded-xl hover:bg-[#F3F3F3] py-[7.5px] px-[8.44px] text-base sm:text-lg font-medium text-black"
+                    disabled={isPending || loading}
+                    className="mt-[14.25px] w-full flex items-center gap-[7.5px] rounded-xl hover:bg-[#F3F3F3] py-[7.5px] px-[8.44px] text-base sm:text-lg font-medium text-black disabled:opacity-50 disabled:cursor-not-allowed"
                   >
-                    <SignOut /> {isPending ? "Signing Out..." : "Sign Out"}
+                    <SignOut />
+                    {isPending ? "Signing Out..." : "Sign Out"}
                   </button>
                 </>
               )}

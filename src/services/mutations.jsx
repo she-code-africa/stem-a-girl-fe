@@ -36,3 +36,7 @@ export const logoutUser = async () => {
 export const changePassword = async (payload, id) => {
   return api.patch(`/api/users/${id}/pwd`, payload);
 };
+
+export const changeAvatar = async (payload, id) => {
+  return api.patch(`/api/users/${id}/avat`, payload);
+};

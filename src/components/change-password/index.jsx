@@ -8,6 +8,7 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
 import { changePassword } from "../../services/mutations";
+import useUserProfile from "../hooks/useUserProfile";
 
 const schema = yup
   .object({
@@ -49,6 +50,7 @@ const ChangePassword = () => {
   // Step 3 = success
   const [step, setStep] = useState(1);
   const [error, setError] = useState("");
+  const { user } = useUserProfile();
 
   const {
     register,
@@ -113,7 +115,7 @@ const ChangePassword = () => {
     };
 
     try {
-      await changePasswordMutation(payload);
+      await changePasswordMutation(payload, user.id);
 
       reset();
       setStep(3);

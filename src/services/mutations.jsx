@@ -28,3 +28,7 @@ export const forgotPassword = async (payload) => {
 export const resetPassword = async (payload) => {
   return api.post("/api/auth/reset-password", payload);
 };
+
+export const logoutUser = async () => {
+  return api.post("/api/auth/logout");
+};

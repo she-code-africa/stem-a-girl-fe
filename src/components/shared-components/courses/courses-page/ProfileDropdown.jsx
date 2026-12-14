@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import SignOut from "../../icons/SignOut";
 import ArrowLeft from "../../icons/ArrowLeft";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { logoutUser } from "../../../../services/mutations";
 
 const menuItems = [
   {
@@ -19,6 +21,22 @@ const menuItems = [
 ];
 
 const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
+  const queryClient = useQueryClient();
+  const navigate = useNavigate();
+  const { mutate: logOut, isPending } = useMutation({
+    mutationFn: logoutUser,
+    onSuccess: async () => {
+      localStorage.removeItem("accessToken");
+
+      await queryClient.cancelQueries({
+        queryKey: ["me"],
+      });
+
+      queryClient.setQueryData(["me"], null);
+
+      navigate("/sign-in", { replace: true });
+    },
+  });
   const [openDropdown, setOpendropdown] = useState(false);
   const [changeAvatar, setChangeAvatar] = useState(false);
   const wrapperRef = useRef(null);
@@ -59,6 +77,8 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
       document.removeEventListener("keydown", handleKeyDown);
     };
   }, [openDropdown]);
+
+  if (!user) return null;
 
   return (
     <section className="w-full ">
@@ -190,9 +210,11 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
 
                   <button
                     type="button"
+                    onClick={() => logOut()}
+                    disabled={isPending}
                     className="mt-[14.25px] w-full flex items-center gap-[7.5px] rounded-xl hover:bg-[#F3F3F3] py-[7.5px] px-[8.44px] text-base sm:text-lg font-medium text-black"
                   >
-                    <SignOut /> Sign Out
+                    <SignOut /> {isPending ? "Signing Out..." : "Sign Out"}
                   </button>
                 </>
               )}

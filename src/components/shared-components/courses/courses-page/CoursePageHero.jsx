@@ -63,6 +63,8 @@ const CoursePageHero = ({
   weeks,
   totalCompleted,
   progress,
+  user,
+  loadingUserData,
 }) => {
   const [avatar, setAvatar] = useState(defaultAvatar);
   return (
@@ -72,11 +74,17 @@ const CoursePageHero = ({
       {/* min-h-[535px]  */}
       <div className="flex max-w-[1040px] mx-auto w-[90%] flex-col justify-center items-center py-[50px]">
         {/* the profile dropdown */}
-        <ProfileDropdown
-          avatar={avatar}
-          avatars={avatars}
-          setAvatar={setAvatar}
-        />
+
+        {loadingUserData ? (
+          <></>
+        ) : (
+          <ProfileDropdown
+            avatar={avatar}
+            avatars={avatars}
+            setAvatar={setAvatar}
+            user={user}
+          />
+        )}
 
         <article className="w-full mt-10 sm:mt-[50px]">
           <h1 className="text-[#FEFEFE] flex w-full sm:flex-row flex-col  sm:items-center gap-1 sm:gap-5 lg:gap-10">

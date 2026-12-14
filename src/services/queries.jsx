@@ -28,11 +28,11 @@ export const getAllCourses = async () => {
   return api.get("/api/courses");
 };
 
-export const getACourse = async (courseID) => {
+export const getACourse = async (slug) => {
   // const course = await axios.get(`${baseURL}api/course/${courseID}`);
   // return course.data.data;
 
-  return api.get(`/api/course/${courseID}`);
+  return api.get(`/api/courses/${slug}`);
 };
 //outreach
 export const getOutreach = async () => {

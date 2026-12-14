@@ -18,7 +18,7 @@ const menuItems = [
   },
 ];
 
-const ProfileDropdown = ({ avatar, avatars, setAvatar }) => {
+const ProfileDropdown = ({ avatar, avatars, setAvatar, user }) => {
   const [openDropdown, setOpendropdown] = useState(false);
   const [changeAvatar, setChangeAvatar] = useState(false);
   const wrapperRef = useRef(null);
@@ -68,7 +68,7 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar }) => {
       >
         <article className="w-full font-figtree flex justify-end items-center gap-[10px]">
           <p className="text-lg sm:text-xl md:text-2xl text-[#FEFEFE] font-medium">
-            Hello, Junior
+            Hello, {user.username}
           </p>
 
           <button
@@ -94,22 +94,22 @@ const ProfileDropdown = ({ avatar, avatars, setAvatar }) => {
               <article className="w-full flex items-center justify-between gap-[45px] ">
                 <div className="w-full max-w-[168px] min-w-0 flex flex-col gap-y-[0.5px] ">
                   <p
-                    title="Jane Doe"
+                    title={user.name}
                     className="truncate text-base sm:text-lg text-black font-medium capitalize"
                   >
-                    Jane Doe
+                    {user.name}
                   </p>
                   <p
-                    title="Janedoe@gmail.com"
+                    title={user.email}
                     className="truncate text-[#898A8D] text-base sm:text-lg font-light"
                   >
-                    Janedoe@gmail.com
+                    {user.email}
                   </p>
                 </div>
 
                 <figure className="h-12 w-12 shrink-0 sm:h-[50px] sm:w-[50px] rounded-full overflow-hidden">
                   <img
-                    src={avatar}
+                    src={user.avatar ? user.avatar : avatar}
                     alt="User Avatar"
                     className="w-full h-full object-cover"
                   />

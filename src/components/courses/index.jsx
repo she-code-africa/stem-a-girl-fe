@@ -70,7 +70,7 @@ const CoursesPage = () => {
                       level={course?.modules?.length || 0}
                       duration={course.estimatedHours}
                       proficiency={course.difficulty}
-                      url={`/course/${course._id}`}
+                      url={`/course/${course.slug}`}
                     />
                   </div>
                 );

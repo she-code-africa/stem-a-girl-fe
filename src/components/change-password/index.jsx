@@ -1,85 +1,131 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import GlobalLayout from "../layouts/GlobalLayout";
 import ArrowLeft from "../shared-components/icons/ArrowLeft";
 import CustomPasswordInput from "../shared-components/inputs/CustomPassword";
+import { useMutation } from "@tanstack/react-query";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import * as yup from "yup";
+import { changePassword } from "../../services/mutations";
 
-const MIN_PASSWORD_LENGTH = 8;
+const schema = yup
+  .object({
+    oldPassword: yup.string().required("Please enter your current password."),
+
+    newPassword: yup
+      .string()
+      .required("Please enter your new password.")
+      .min(8, "Password must be at least 8 characters.")
+      .matches(/[A-Z]/, "Password must contain at least one uppercase letter.")
+      .matches(/[a-z]/, "Password must contain at least one lowercase letter.")
+      .matches(
+        /[^a-zA-Z0-9\s]/,
+        "Password must contain at least one special character.",
+      )
+      .notOneOf(
+        [yup.ref("oldPassword")],
+        "New password must be different from your old password.",
+      ),
+
+    confirmPassword: yup
+      .string()
+      .required("Please confirm your password.")
+      .oneOf([yup.ref("newPassword")], "Passwords do not match."),
+  })
+  .required();
+
+const DEFAULT_VALUES = {
+  oldPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+};
 
 const ChangePassword = () => {
   const navigate = useNavigate();
 
-  // step 1 = old password, step 2 = new password, step 3 = success
+  // Step 1 = old password
+  // Step 2 = new password
+  // Step 3 = success
   const [step, setStep] = useState(1);
-
-  const [oldPassword, setOldPassword] = useState("");
-  const [newPassword, setNewPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState("");
+
+  const {
+    register,
+    handleSubmit,
+    trigger,
+    watch,
+    reset,
+    formState: { errors, isValid },
+  } = useForm({
+    resolver: yupResolver(schema),
+    defaultValues: DEFAULT_VALUES,
+    mode: "onChange",
+    shouldUnregister: false,
+  });
+
+  const oldPassword = watch("oldPassword");
+
+  // Change password API integration
+  const {
+    mutateAsync: changePasswordMutation,
+    isPending: isSubmitting,
+    reset: resetMutation,
+  } = useMutation({
+    mutationFn: changePassword,
+    retry: false,
+    gcTime: 0,
+  });
 
   // STEP 1 checks
   const isOldDisabled = !oldPassword || isSubmitting;
 
   // STEP 2 checks
-  const passwordTooShort =
-    newPassword.length > 0 && newPassword.length < MIN_PASSWORD_LENGTH;
-  const sameAsOld = newPassword.length > 0 && newPassword === oldPassword;
-  const passwordsDontMatch =
-    confirmPassword.length > 0 && newPassword !== confirmPassword;
-
-  const isNewDisabled =
-    newPassword.length < MIN_PASSWORD_LENGTH ||
-    sameAsOld ||
-    newPassword !== confirmPassword ||
-    isSubmitting;
+  const isNewDisabled = !isValid || isSubmitting;
 
   const clearError = () => {
     if (error) setError("");
   };
 
-  // Step 1: check the old password
+  // STEP 1: Validate the old password field
   const handleVerifyOld = async (e) => {
     e.preventDefault();
+
     if (isOldDisabled) return;
 
-    setIsSubmitting(true);
+    const isOldPasswordValid = await trigger("oldPassword");
+
+    if (!isOldPasswordValid) return;
+
     setError("");
-
-    try {
-      console.log("Verifying old password");
-
-      setStep(2);
-    } catch (err) {
-      setError(
-        err?.response?.data?.message ||
-          "That password is incorrect. Please try again.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
+    setStep(2);
   };
 
-  // Step 2: save the new password
-  const handleChangePassword = async (e) => {
-    e.preventDefault();
-    if (isNewDisabled) return;
+  // STEP 2: Change the user's password
+  const onSubmit = async (data) => {
+    if (step !== 2 || isSubmitting) return;
 
-    setIsSubmitting(true);
     setError("");
 
-    try {
-      console.log("Changing password");
+    const payload = {
+      currentPassword: data.oldPassword,
+      newPassword: data.newPassword,
+    };
 
+    try {
+      await changePasswordMutation(payload);
+
+      reset();
       setStep(3);
     } catch (err) {
       setError(
-        err?.response?.data?.message ||
+        err?.responseText ||
+          err?.response?.data?.message ||
+          err?.message ||
           "Something went wrong. Please try again.",
       );
     } finally {
-      setIsSubmitting(false);
+      resetMutation();
     }
   };
 
@@ -108,16 +154,14 @@ const ChangePassword = () => {
                 <form
                   className="mt-[38.3px] mx-auto w-full "
                   onSubmit={handleVerifyOld}
+                  onChange={clearError}
                 >
                   <CustomPasswordInput
                     name="oldPassword"
                     label="Old Password"
                     placeholder="Enter your password"
-                    value={oldPassword}
-                    onChange={(e) => {
-                      setOldPassword(e.target.value);
-                      clearError();
-                    }}
+                    register={register}
+                    errors={errors.oldPassword}
                     autoComplete="current-password"
                   />
 
@@ -160,53 +204,34 @@ const ChangePassword = () => {
 
                 <form
                   className="mt-[38.3px] mx-auto w-full "
-                  onSubmit={handleChangePassword}
+                  onSubmit={handleSubmit(onSubmit)}
+                  onChange={clearError}
                 >
                   <div className="w-full space-y-6">
                     <CustomPasswordInput
                       name="newPassword"
                       label="New Password"
                       placeholder="Enter your password"
-                      value={newPassword}
-                      onChange={(e) => {
-                        setNewPassword(e.target.value);
-                        clearError();
-                      }}
+                      register={register}
+                      errors={errors.newPassword}
                       autoComplete="new-password"
-                      errors={
-                        passwordTooShort
-                          ? {
-                              message: `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`,
-                            }
-                          : sameAsOld
-                            ? {
-                                message:
-                                  "New password must be different from your old password.",
-                              }
-                            : undefined
-                      }
                     />
 
                     <CustomPasswordInput
                       name="confirmPassword"
                       label="Confirm Password"
                       placeholder="Enter your password"
-                      value={confirmPassword}
-                      onChange={(e) => {
-                        setConfirmPassword(e.target.value);
-                        clearError();
-                      }}
+                      register={register}
+                      errors={errors.confirmPassword}
                       autoComplete="new-password"
-                      errors={
-                        passwordsDontMatch
-                          ? { message: "Passwords do not match." }
-                          : undefined
-                      }
                     />
                   </div>
 
                   {error && (
-                    <p className="mt-4 text-center text-primaryPink text-sm font-figtree">
+                    <p
+                      role="alert"
+                      className="mt-4 text-center text-primaryPink text-sm font-figtree"
+                    >
                       {error}
                     </p>
                   )}
@@ -222,6 +247,7 @@ const ChangePassword = () => {
                   <button
                     type="button"
                     className={backLinkClass}
+                    disabled={isSubmitting}
                     onClick={() => {
                       setStep(1);
                       setError("");

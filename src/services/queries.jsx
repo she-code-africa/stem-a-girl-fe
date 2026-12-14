@@ -29,9 +29,6 @@ export const getAllCourses = async () => {
 };
 
 export const getACourse = async (slug) => {
-  // const course = await axios.get(`${baseURL}api/course/${courseID}`);
-  // return course.data.data;
-
   return api.get(`/api/courses/${slug}`);
 };
 //outreach
@@ -51,5 +48,21 @@ export const getMe = async () => {
 export const validateResetLink = async (token) => {
   return api.get("/api/auth/reset-password/validate", {
     params: { token },
+  });
+};
+
+// consent
+
+export const approveConsent = async (token) => {
+  return api.get("/api/consent/approve", {
+    params: { token },
+    skipAuth:true
+  });
+};
+
+export const declineConsent = async (token) => {
+  return api.get("/api/consent/decline", {
+    params: { token },
+    skipAuth: true,
   });
 };

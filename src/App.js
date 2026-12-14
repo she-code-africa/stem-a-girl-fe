@@ -25,6 +25,7 @@ import NewPasswordPage from "./pages/create-new-password";
 import ChangePasswordPage from "./pages/change-password";
 import AccountDeactivatedPage from "./pages/account-deactivated";
 import Certificates from "./pages/certificates";
+import DeclineConsent from "./pages/consent-page/DeclineConsent";
 
 const queryClient = new QueryClient();
 
@@ -56,7 +57,8 @@ function App() {
           <Route path="/sign-in" element={<SignInPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/verify-email" element={<VerifyEmail />} />
-          <Route path="/consent" element={<ConsentPageComponent />} />
+          <Route path="/approve/:id" element={<ConsentPageComponent />} />
+          <Route path="/decline/:id" element={<DeclineConsent />} />
           <Route path="/reset-password/:id" element={<NewPasswordPage />} />
           <Route path="/change-password" element={<ChangePasswordPage />} />
           <Route

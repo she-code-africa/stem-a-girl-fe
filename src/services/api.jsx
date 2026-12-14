@@ -10,7 +10,7 @@ api.interceptors.request.use(
   function (config) {
     const token = localStorage.getItem("accessToken");
 
-    if (token) {
+    if (!config.skipAuth && token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
 

@@ -18,6 +18,12 @@ export const getAllTestimonials = async () => {
 };
 
 // courses
+export const getUnauthenticatedPublishedCourses = async () => {
+  return api.get("/api/courses/catalog", {
+    skipAuth: true,
+  });
+};
+
 export const getAllCourses = async () => {
   return api.get("/api/courses");
 };

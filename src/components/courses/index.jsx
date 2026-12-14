@@ -1,38 +1,20 @@
-import React, { useEffect, useState } from "react";
 import HeadingThree from "../shared-components/typography/HeadingThree";
 import CourseCard from "../shared-components/courses/cards/CourseCard";
 import { coursesData, howItWorks } from "../../utils/staticData";
 import { useQuery } from "@tanstack/react-query";
-import { getAllCourses } from "../../services/queries";
+import { getUnauthenticatedPublishedCourses } from "../../services/queries";
 import ApiLoading from "../loaders/ApiLoading";
+import CodeTag from "../shared-components/icons/CodeTag";
 
 const CoursesPage = () => {
-  const { data, isLoading, isError } = useQuery({
+  const { data, isLoading } = useQuery({
     queryKey: ["courses"],
-    queryFn: getAllCourses,
+    queryFn: getUnauthenticatedPublishedCourses,
   });
 
-  console.log(data);
-
-  const [courseInfo, setCourseInfo] = useState([]);
-
-  useEffect(() => {
-    if (!isLoading) {
-      const coursesInfo = data.map((course) => ({
-        title: course.title,
-        description: course.description,
-        id: course._id,
-        estimatedHours: course.estimatedHours,
-        levels: course.modules.length,
-        difficulty: course.difficulty,
-      }));
-      setCourseInfo(coursesInfo);
-    }
-  }, [isLoading, data]);
-
-  const findMatchingCourse = (course, staticData) => {
-    return course.find((c) =>
-      c.title.toLowerCase().includes(staticData.title.toLowerCase()),
+  const handleFindCourseBg = (course) => {
+    return coursesData.find(
+      (item) => item.title.toLowerCase() === course.title.toLowerCase(),
     );
   };
 
@@ -61,41 +43,42 @@ const CoursesPage = () => {
             textColor="text-primaryPink text-center"
           />
 
-          <section className="mt-[50px] gap-8 flex flex-col items-center md:flex-row md:items-start md:justify-center w-full ">
+          <section className="mt-[50px] flex flex-wrap items-stretch justify-center gap-8 w-full">
             {isLoading ? (
               <ApiLoading />
-            ) : (
-              coursesData.map((course, i) => {
-                const levels =
-                  findMatchingCourse(courseInfo, course)?.levels ||
-                  course.levels;
-                const id = findMatchingCourse(courseInfo, course)?.id || "#";
+            ) : data.length > 0 ? (
+              data.map((course) => {
+                const icon = handleFindCourseBg(course)?.icon ? (
+                  handleFindCourseBg(course)?.icon
+                ) : (
+                  <CodeTag />
+                );
 
-                const duration =
-                  findMatchingCourse(courseInfo, course)?.estimatedHours ||
-                  course.duration;
-
-                const difficulty =
-                  findMatchingCourse(courseInfo, course)?.difficulty ||
-                  course.proficiency;
+                const gradient = handleFindCourseBg(course)?.cardGradient
+                  ? handleFindCourseBg(course)?.cardGradient
+                  : "bg-pinkGradient";
                 return (
-                  <CourseCard
-                    key={i}
-                    icon={course.icon}
-                    customClass={course.cardGradient}
-                    title={course.title}
-                    description={course.description}
-                    level={
-                      course.title.toLowerCase().includes("robotics")
-                        ? levels + 2
-                        : levels
-                    }
-                    duration={duration}
-                    proficiency={difficulty}
-                    url={`/course/${id}`}
-                  />
+                  <div
+                    className="w-full md:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)]"
+                    key={course._id}
+                  >
+                    <CourseCard
+                      icon={icon}
+                      customClass={gradient}
+                      title={course.title}
+                      description={course.description}
+                      level={course?.modules?.length || 0}
+                      duration={course.estimatedHours}
+                      proficiency={course.difficulty}
+                      url={`/course/${course._id}`}
+                    />
+                  </div>
                 );
               })
+            ) : (
+              <p className="w-full text-center text-[32px]">
+                No courses found.
+              </p>
             )}
           </section>
         </div>

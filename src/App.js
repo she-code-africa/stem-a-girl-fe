@@ -6,13 +6,26 @@ import {
   StemClubs,
   ContactUsPage,
   CodePlaygroundPage,
+  Courses,
+  CoursePage,
 } from "./pages";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ToastContainer } from "react-toastify";
 import "react-toastify/dist/ReactToastify.css";
 import { useEffect } from "react";
-import Courses from "./pages/activities";
-import CoursePage from "./pages/activities/CoursePage";
+
+import { Suspense } from "react";
+import PageLoader from "./components/loaders/PageLoader";
+import CreateAccount from "./pages/create-account";
+import VerifyEmail from "./pages/verify-email";
+import ConsentPageComponent from "./pages/consent-page";
+import SignInPage from "./pages/sign-in";
+import ForgotPasswordPage from "./pages/forgot-password";
+import NewPasswordPage from "./pages/create-new-password";
+import ChangePasswordPage from "./pages/change-password";
+import AccountDeactivatedPage from "./pages/account-deactivated";
+import Certificates from "./pages/certificates";
+import DeclineConsent from "./pages/consent-page/DeclineConsent";
 
 const queryClient = new QueryClient();
 
@@ -35,16 +48,31 @@ function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <Routes>
-        <Route path="/" element={<HomePage />} />
-        <Route path="/outreach" element={<OutreachPage />} />
-        <Route path="/course/:id" element={<CoursePage />} />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          <Route path="/" element={<HomePage />} />
+          <Route path="/outreach" element={<OutreachPage />} />
+          <Route path="/course/:id" element={<CoursePage />} />
+          <Route path="/register" element={<CreateAccount />} />
+          <Route path="/sign-in" element={<SignInPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+          <Route path="/verify-email" element={<VerifyEmail />} />
+          <Route path="/approve/:id" element={<ConsentPageComponent />} />
+          <Route path="/decline/:id" element={<DeclineConsent />} />
+          <Route path="/reset-password/:id" element={<NewPasswordPage />} />
+          <Route path="/change-password" element={<ChangePasswordPage />} />
+          <Route
+            path="/account-deactivated"
+            element={<AccountDeactivatedPage />}
+          />
+          <Route path="/certificates" element={<Certificates />} />
 
-        <Route path="/courses" element={<Courses />} />
-        <Route path="/stem-clubs" element={<StemClubs />} />
-        <Route path="/contact-us" element={<ContactUsPage />} />
-        <Route path="/code-playground" element={<CodePlaygroundPage />} />
-      </Routes>
+          <Route path="/courses" element={<Courses />} />
+          <Route path="/stem-clubs" element={<StemClubs />} />
+          <Route path="/contact-us" element={<ContactUsPage />} />
+          <Route path="/code-playground" element={<CodePlaygroundPage />} />
+        </Routes>
+      </Suspense>
       <ToastContainer />
     </QueryClientProvider>
   );

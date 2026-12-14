@@ -1,11 +1,7 @@
 import axios from "axios";
+import api from "./api";
 
 const baseURL = process.env.REACT_APP_API_URL;
-
-export const getAllActivities = async () => {
-  const activities = await axios.get(`${baseURL}api/activity`);
-  return activities.data.data;
-};
 
 export const getReports = async () => {
   const programs = await axios.get(
@@ -15,49 +11,58 @@ export const getReports = async () => {
   return programs.data.data;
 };
 
-export const getActivityCourses = async (activityID) => {
-  const activityCourses = await axios.get(
-    `${baseURL}api/course?activity=${activityID}`,
-  );
-  return activityCourses.data.data;
-};
-
-export const getActivityEvents = async (activityID) => {
-  const activityEvents = await axios.get(
-    `${baseURL}api/event?activity=${activityID}`,
-  );
-  return activityEvents.data.data;
-};
-
 export const getAllTestimonials = async () => {
-  const testimonials = await axios.get(`${baseURL}api/testimonials`);
-  return testimonials.data.data;
-};
-
-export const getAllSchools = async () => {
-  const schools = await axios.get(`${baseURL}api/school`);
-  return schools.data.data;
-};
-
-export const getAllImpactStories = async () => {
-  const impactStories = await axios.get(`${baseURL}api/impactStory`);
-
-  return impactStories.data.data;
+  // const testimonials = await axios.get(`${baseURL}api/testimonials`);
+  // return testimonials.data.data;
+  return [];
 };
 
 // courses
-export const getAllCourses = async () => {
-  const courses = await axios.get(`${baseURL}api/course`);
-
-  return courses.data.data;
+export const getUnauthenticatedPublishedCourses = async () => {
+  return api.get("/api/courses/catalog", {
+    skipAuth: true,
+  });
 };
 
-export const getACourse = async (courseID) => {
-  const course = await axios.get(`${baseURL}api/course/${courseID}`);
-  return course.data.data;
+export const getAllCourses = async () => {
+  return api.get("/api/courses");
+};
+
+export const getACourse = async (slug) => {
+  return api.get(`/api/courses/${slug}`);
 };
 //outreach
 export const getOutreach = async () => {
-  const outreach = await axios.get(`${baseURL}api/outreach`);
-  return outreach?.data?.data;
+  // const outreach = await axios.get(`${baseURL}api/outreach`);
+  // return outreach?.data?.data;
+
+  return [];
+};
+
+// authentication
+
+export const getMe = async () => {
+  return api.get("/api/auth/me");
+};
+
+export const validateResetLink = async (token) => {
+  return api.get("/api/auth/reset-password/validate", {
+    params: { token },
+  });
+};
+
+// consent
+
+export const approveConsent = async (token) => {
+  return api.get("/api/consent/approve", {
+    params: { token },
+    skipAuth:true
+  });
+};
+
+export const declineConsent = async (token) => {
+  return api.get("/api/consent/decline", {
+    params: { token },
+    skipAuth: true,
+  });
 };

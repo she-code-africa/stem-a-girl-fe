@@ -1,4 +1,3 @@
-import React from "react";
 import CourseLevel from "../../icons/CourseLevel";
 import Clock from "../../icons/Clock";
 import Ribbon from "../../icons/Ribbon";

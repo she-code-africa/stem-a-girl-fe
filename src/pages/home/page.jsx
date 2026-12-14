@@ -25,7 +25,7 @@ const HomePage = () => {
         className="my-3 md:my-10 bg-white pt-5 pb-2"
         id="zero-tech-skills"
       >
-        <div className="bg-white my-4 w-[90%] max-w-[1280px] mx-auto px-5">
+        <div className="bg-white my-4 w-[90%] max-w-[1280px] mx-auto xl:px-5">
           <h4 className="font-medium text-2xl md:text-3xl lg:text-5xl xl:text-[64px] leading-normal md:leading-normal lg:leading-normal text-center">
             <span className="text-[#B70569] font-semibold">
               Your STEM Journey Starts Here
@@ -49,32 +49,28 @@ const HomePage = () => {
                   );
                 })?.url || "/courses";
               return (
-                <div
-                  className="group flex flex-col border-2 border-[#B70569] p-5 rounded-2xl text-fiord flex-1 min-w-0 hover:bg-[#B70569] transition-colors duration-200"
-                  key={i}
-                >
-                  <div className="w-full aspect-square overflow-hidden rounded-lg">
-                    <img
-                      src={activity.image}
-                      alt=""
-                      className="w-full h-full object-cover"
-                    />
+                <Link to={url} key={i} className="flex w-full">
+                  <div className="group flex flex-col border-2 border-[#B70569] p-4 sm:p-5 rounded-2xl text-fiord flex-1 min-w-0 hover:bg-[#B70569] transition-colors duration-200">
+                    <div className="w-full aspect-square overflow-hidden rounded-lg">
+                      <img
+                        src={activity.image}
+                        alt=""
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <p className="text-[#B70569] group-hover:text-white text-lg md:text-2xl my-3 font-bold transition-colors duration-200">
+                        {activity.title}
+                      </p>
+                      <p className="text-lg md:text-xl my-3 font-medium group-hover:text-white transition-colors duration-200">
+                        {activity.description}
+                      </p>
+                    </div>
+                    <span className="flex items-center gap-2 text-[#B70569] group-hover:text-white font-medium transition-colors duration-200">
+                      Learn more <FaArrowRight />
+                    </span>
                   </div>
-                  <div className="flex-1">
-                    <p className="text-[#B70569] group-hover:text-white text-lg md:text-2xl my-3 font-bold transition-colors duration-200">
-                      {activity.title}
-                    </p>
-                    <p className="text-lg md:text-xl my-3 font-medium group-hover:text-white transition-colors duration-200">
-                      {activity.description}
-                    </p>
-                  </div>
-                  <Link
-                    to={url}
-                    className="flex items-center gap-2 text-[#B70569] group-hover:text-white font-medium transition-colors duration-200"
-                  >
-                    Learn more <FaArrowRight />
-                  </Link>
-                </div>
+                </Link>
               );
             })}
           </div>

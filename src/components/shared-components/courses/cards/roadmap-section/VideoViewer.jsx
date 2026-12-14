@@ -4,7 +4,6 @@ const VideoViewer = ({ lesson }) => {
   // const formatDrivePreviewLink = (url) => {
   //   if (!url) return "";
 
-  //   // Extract file ID from different possible formats
   //   const match = url.match(/\/d\/([^/]+)/);
 
   //   if (!match) return url; // fallback if not a drive link
@@ -19,8 +18,6 @@ const VideoViewer = ({ lesson }) => {
       <iframe
         title={lesson.title}
         src={lesson.videoUrl}
-        // src={formatDrivePreviewLink(lesson.videoUrl)}
-        // src={"https://www.youtube.com/embed/h71dBFr1wsY?si=AqxfWQQXz1hfSfbV"}
         width="100%"
         height="600px"
         allow="autoplay"

@@ -13,19 +13,20 @@ import Recaptcha from "../Recaptcha";
 import PrimaryButton from "../shared-components/buttons/PrimaryButton";
 import HeadingThree from "../shared-components/typography/HeadingThree";
 
+const schema = yup
+  .object({
+    fullName: yup.string().required("Please enter your name"),
+    email: yup
+      .string()
+      .email("Please enter a valid email address.")
+      .required("Please enter your email address."),
+    description: yup.string().required("Please enter your message."),
+    subject: yup.string().required("Please enter your subject."),
+  })
+  .required();
+
 const ContactUsComponent = () => {
   const [recaptchaToken, setRecaptchaToken] = useState("");
-  const schema = yup
-    .object({
-      fullName: yup.string().required("Please enter your name"),
-      email: yup
-        .string()
-        .email("Please enter a valid email address.")
-        .required("Please enter your email address."),
-      description: yup.string().required("Please enter your message."),
-      subject: yup.string().required("Please enter your subject."),
-    })
-    .required();
 
   const {
     register,
@@ -108,6 +109,7 @@ const ContactUsComponent = () => {
                 src={contactImage}
                 alt="Contact Us"
                 className="w-full h-full object-cover"
+                loading="lazy"
               />
             </figure>
             <div className="w-full max-w-[613px] mx-auto xl:mx-0 xl:pt-5">

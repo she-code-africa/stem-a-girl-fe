@@ -7,6 +7,8 @@ import useUserProfile from "../../hooks/useUserProfile";
 const CodingPageComponent = ({ isLoadingCourse, courseData }) => {
   const { user, isLoading, account } = useUserProfile();
 
+  console.log(courseData)
+
   return (
     <>
       <CoursePageHero

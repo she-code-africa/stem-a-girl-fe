@@ -22,6 +22,7 @@ import avatar12 from "../../../../assets/images/v2/profile-avatars/Avatar12.png"
 import avatar13 from "../../../../assets/images/v2/profile-avatars/Avatar13.png";
 import avatar14 from "../../../../assets/images/v2/profile-avatars/Avatar14.png";
 import avatar15 from "../../../../assets/images/v2/profile-avatars/Avatar15.png";
+import CourseProgress from "./CourseProgress";
 
 const avatars = [
   avatar1,
@@ -127,7 +128,7 @@ const CoursePageHero = ({
           </ul>
 
           <div className="mt-6 w-full">
-            {/* <CourseProgress progress={progress} /> */}
+            <CourseProgress progress={progress} />
           </div>
         </article>
       </div>

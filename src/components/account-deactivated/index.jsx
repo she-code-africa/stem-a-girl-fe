@@ -1,4 +1,4 @@
-import React from "react";
+
 import GlobalLayout from "../layouts/GlobalLayout";
 import accountDeactivated from "../../assets/images/deactivatedBg.png";
 import { Link } from "react-router-dom";

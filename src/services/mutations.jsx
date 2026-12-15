@@ -40,3 +40,21 @@ export const changePassword = async (payload, id) => {
 export const changeAvatar = async (payload, id) => {
   return api.patch(`/api/users/${id}/avat`, payload);
 };
+
+// enroll in a course
+export const enrollInCourse = async (slug, guestProgress) => {
+  console.log(slug, guestProgress);
+  return api.post(
+    `/api/learning/courses/${slug}/enroll`,
+    guestProgress ? { guestProgress } : {},
+  );
+};
+
+// marks course as completed
+
+export const updateLessonProgress = async (slug, lessonId, payload) => {
+  return api.patch(
+    `/api/learning/courses/${slug}/lessons/${lessonId}/progress`,
+    payload,
+  );
+};

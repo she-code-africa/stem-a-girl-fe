@@ -76,3 +76,12 @@ export const getMyCourse = async (slug) => {
 export const getMyLearning = async () => {
   return api.get("/api/learning/me");
 };
+
+export const getCertificates = async (certificateId) => {
+  return api.get(
+    `/api/learning/certificates/${certificateId}/download`,
+    {
+      responseType: "blob",
+    },
+  );
+};

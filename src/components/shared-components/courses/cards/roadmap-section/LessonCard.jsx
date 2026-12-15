@@ -158,7 +158,7 @@ import LessonModal from "../../../../modals/LessonModal";
 import VideoViewer from "./VideoViewer";
 import thumbnail from "../../../../../assets/images/SCA-Badge-hero.png";
 
-import { getGuestProgress } from "../../../../../utils/guestProgress";
+import { getGuestProgress } from "../../../../../utils/guesProgress";
 
 const LessonCard = ({
   lesson,
@@ -173,6 +173,9 @@ const LessonCard = ({
   const showLesson = selectedLesson === lesson._id && !lesson.locked;
 
   const isCompleted = isEnrolled && lesson.completed === true;
+
+  const isPartiallyWatched =
+    isEnrolled && !isCompleted && !lesson.locked && lesson.watchedSeconds > 0;
 
   const handleCloseModal = () => {
     setSelectedLesson(null);
@@ -272,6 +275,18 @@ const LessonCard = ({
                 <p className="text-[#6A7282] text-md mt-3 md:block hidden">
                   ⏱️ {lesson.durationMinutes} minutes
                 </p>
+
+                {/* Continue watching */}
+
+                {isPartiallyWatched && (
+                  <button
+                    type="button"
+                    onClick={handleOpenModal}
+                    className="mt-3 font-figtree text-sm text-primaryPink font-medium hover:underline"
+                  >
+                    Continue watching
+                  </button>
+                )}
               </article>
 
               {/* Watched badge */}

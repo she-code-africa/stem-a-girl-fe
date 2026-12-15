@@ -8,6 +8,7 @@ const VideoViewer = ({
   saveInterval = 15,
 }) => {
   const playerRef = useRef(null);
+  const intervalRef = useRef(null);
 
   const [playbackError, setPlaybackError] = useState(false);
 
@@ -18,8 +19,13 @@ const VideoViewer = ({
 
   const watchedSecondsRef = useRef(initialSeconds);
 
+  const watchedRangesRef = useRef(
+    initialSeconds > 0 ? [[0, initialSeconds]] : [],
+  );
+
   const completedRef = useRef(initialProgress?.completed === true);
 
+  const durationRef = useRef(0);
   const lastSampleRef = useRef(null);
   const lastReportedRef = useRef(null);
   const playingRef = useRef(false);
@@ -30,6 +36,18 @@ const VideoViewer = ({
   useEffect(() => {
     onProgressRef.current = onProgress;
   }, [onProgress]);
+
+  // Get the actual video duration from the player.
+
+  const getDuration = () => {
+    const duration = Number(playerRef.current?.duration);
+
+    if (Number.isFinite(duration) && duration > 0) {
+      durationRef.current = duration;
+    }
+
+    return durationRef.current;
+  };
 
   // Send progress to the parent component.
 
@@ -42,7 +60,6 @@ const VideoViewer = ({
         : Math.floor(watchedSecondsRef.current);
 
       const completed = completedRef.current;
-
       const previous = lastReportedRef.current;
 
       if (!force && previous) {
@@ -51,8 +68,6 @@ const VideoViewer = ({
           previous.completed === completed;
 
         if (sameProgress) return;
-
-        // For normal playback, respect the save interval.
 
         if (
           reason === "timeupdate" &&
@@ -63,30 +78,69 @@ const VideoViewer = ({
         }
       }
 
+      const progress = {
+        watchedSeconds,
+        completed,
+        reason,
+      };
+
       lastReportedRef.current = {
         watchedSeconds,
         completed,
       };
 
-      onProgressRef.current?.({
-        watchedSeconds,
-        completed,
-        reason,
-      });
+      console.log("Reporting video progress:", progress);
+
+      onProgressRef.current?.(progress);
     },
     [saveInterval],
   );
 
-  // Restore the previously saved video position.
+  // Record sections of the video that have been watched.
+
+  const addWatchedRange = (start, end) => {
+    if (end <= start) return;
+
+    const ranges = [
+      ...watchedRangesRef.current,
+      [Math.max(0, start), end],
+    ].sort((a, b) => a[0] - b[0]);
+
+    const merged = [];
+
+    ranges.forEach(([rangeStart, rangeEnd]) => {
+      const last = merged[merged.length - 1];
+
+      // Allow small gaps caused by playback event timing.
+
+      if (last && rangeStart <= last[1] + 1.5) {
+        last[1] = Math.max(last[1], rangeEnd);
+      } else {
+        merged.push([rangeStart, rangeEnd]);
+      }
+    });
+
+    watchedRangesRef.current = merged;
+
+    const firstRange = merged[0];
+
+    // Only count continuous progress from the beginning.
+
+    if (firstRange && firstRange[0] <= 1.5) {
+      watchedSecondsRef.current = Math.max(
+        watchedSecondsRef.current,
+        firstRange[1],
+      );
+    }
+  };
+
+  // Restore saved video progress.
 
   const restorePosition = () => {
     const player = playerRef.current;
+    const duration = getDuration();
 
-    if (!player || restoredRef.current) return;
-
-    const duration = Number(player.duration);
-
-    if (!Number.isFinite(duration) || duration <= 0) {
+    if (!player || restoredRef.current || duration <= 0) {
       return;
     }
 
@@ -94,8 +148,11 @@ const VideoViewer = ({
 
     watchedSecondsRef.current = Math.min(watchedSecondsRef.current, duration);
 
-    // Completed lessons should start from the beginning
-    // so the learner can rewatch them.
+    watchedRangesRef.current =
+      watchedSecondsRef.current > 0 ? [[0, watchedSecondsRef.current]] : [];
+
+    // Completed lessons start from the beginning
+    // when the learner clicks Watch again.
 
     if (completedRef.current) return;
 
@@ -108,35 +165,32 @@ const VideoViewer = ({
       try {
         player.currentTime = savedPosition;
       } catch (error) {
-        console.error("Unable to restore video position:", error);
+        console.error("Unable to resume video:", error);
       }
     }
   };
 
-  // Record the current playback position.
+  // Record the current position as a starting point.
 
   const resetSample = () => {
     const player = playerRef.current;
 
-    if (!player || !playingRef.current || player.seeking) {
+    if (!player || player.seeking) {
       lastSampleRef.current = null;
       return;
     }
 
-    const currentTime = Number(player.currentTime);
+    const position = Number(player.currentTime);
 
-    if (!Number.isFinite(currentTime)) {
-      lastSampleRef.current = null;
-      return;
-    }
+    if (!Number.isFinite(position)) return;
 
     lastSampleRef.current = {
-      position: currentTime,
+      position,
       time: performance.now(),
     };
   };
 
-  // Track continuous video playback.
+  // Track actual playback.
 
   const sampleProgress = () => {
     const player = playerRef.current;
@@ -145,48 +199,44 @@ const VideoViewer = ({
       return;
     }
 
-    const currentTime = Number(player.currentTime);
+    const position = Number(player.currentTime);
 
-    if (!Number.isFinite(currentTime)) return;
+    if (!Number.isFinite(position)) return;
 
     const now = performance.now();
-
     const previous = lastSampleRef.current;
+
+    getDuration();
 
     if (previous) {
       const elapsedSeconds = (now - previous.time) / 1000;
 
-      const videoChange = currentTime - previous.position;
+      const videoChange = position - previous.position;
 
       const playbackRate = Number(player.playbackRate) || 1;
 
-      // Check whether the change is consistent
-      // with normal playback instead of skipping.
+      if (videoChange === 0) return;
 
       const normalPlayback =
-        videoChange > 0 && videoChange <= elapsedSeconds * playbackRate + 0.5;
+        videoChange > 0 && videoChange <= elapsedSeconds * playbackRate + 1.5;
 
-      // Do not count an unwatched section simply
-      // because the learner skipped ahead.
-
-      const continuousPlayback =
-        previous.position <= watchedSecondsRef.current + 0.5;
-
-      if (normalPlayback && continuousPlayback) {
-        watchedSecondsRef.current = Math.max(
-          watchedSecondsRef.current,
-          currentTime,
-        );
+      if (normalPlayback) {
+        addWatchedRange(previous.position, position);
       }
     }
 
     lastSampleRef.current = {
-      position: currentTime,
+      position,
       time: now,
     };
   };
 
-  // Video starts or resumes playing.
+  const stopTracking = () => {
+    clearInterval(intervalRef.current);
+    intervalRef.current = null;
+  };
+
+  // Video starts or resumes.
 
   const handlePlaying = () => {
     setPlaybackError(false);
@@ -199,19 +249,23 @@ const VideoViewer = ({
     playingRef.current = true;
 
     resetSample();
+    stopTracking();
 
-    // Record the lesson as being accessed.
+    // Additional tracking in case onTimeUpdate
+    // events are delayed.
+
+    intervalRef.current = setInterval(() => {
+      sampleProgress();
+      reportProgress("timeupdate");
+    }, 1000);
 
     if (firstPlayback) {
       reportProgress("play", true);
     }
   };
 
-  // Video position changes during playback.
-
   const handleTimeUpdate = () => {
     sampleProgress();
-
     reportProgress("timeupdate");
   };
 
@@ -222,6 +276,8 @@ const VideoViewer = ({
 
     playingRef.current = false;
     lastSampleRef.current = null;
+
+    stopTracking();
 
     reportProgress("pause");
   };
@@ -239,44 +295,55 @@ const VideoViewer = ({
   // Video is buffering.
 
   const handleWaiting = () => {
+    sampleProgress();
+
     playingRef.current = false;
     lastSampleRef.current = null;
+
+    stopTracking();
   };
 
-  // Video playback has reached the end.
+  // Video has finished playing.
 
   const handleEnded = () => {
     sampleProgress();
 
-    const duration = Number(playerRef.current?.duration);
+    stopTracking();
 
-    // Allow a small margin for differences in
-    // playback event timing.
+    const duration = getDuration();
+
+    const watchedSeconds = watchedSecondsRef.current;
 
     const watchedTillEnd =
-      Number.isFinite(duration) &&
-      duration > 0 &&
-      watchedSecondsRef.current > 0 &&
-      watchedSecondsRef.current >= duration - 1;
+      duration > 0 && watchedSeconds > 0 && watchedSeconds >= duration - 2;
+
+    console.log("Video ended:", {
+      duration,
+      watchedSeconds,
+      watchedTillEnd,
+      watchedRanges: watchedRangesRef.current,
+    });
 
     if (watchedTillEnd) {
       watchedSecondsRef.current = duration;
       completedRef.current = true;
     }
 
+    hasStartedRef.current = true;
     playingRef.current = false;
     lastSampleRef.current = null;
 
-    // Send the final progress immediately.
+    // Always send the final progress immediately.
+    // Do not wait for the 15-second save interval.
 
     reportProgress("ended", true);
   };
 
-  // Save the latest sampled progress when
-  // the video modal closes.
+  // Save progress when the modal closes.
 
   useEffect(() => {
     return () => {
+      clearInterval(intervalRef.current);
       reportProgress("close");
     };
   }, [reportProgress]);
@@ -305,6 +372,7 @@ const VideoViewer = ({
         height="600px"
         controls
         playsInline
+        loop={false}
         onReady={restorePosition}
         onDurationChange={restorePosition}
         onPlaying={handlePlaying}
@@ -322,6 +390,8 @@ const VideoViewer = ({
 
           playingRef.current = false;
           lastSampleRef.current = null;
+
+          stopTracking();
 
           reportProgress("error");
         }}

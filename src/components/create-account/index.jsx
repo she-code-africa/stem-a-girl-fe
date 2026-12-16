@@ -115,7 +115,7 @@ const CreateAccountPage = () => {
 
     let age = today.getFullYear() - birthYear;
 
-    if (birthMonth >= today.getMonth()) {
+    if (birthMonth > today.getMonth() + 1) {
       age -= 1;
     }
 
@@ -128,16 +128,57 @@ const CreateAccountPage = () => {
 
     onSuccess: async (data) => {
       localStorage.setItem("accessToken", data.token);
-      await queryClient.invalidateQueries({ queryKey: ["me"] });
+
+      // Update the logged-in user's information
+      await queryClient.cancelQueries({
+        queryKey: ["me"],
+      });
+
+      queryClient.setQueryData(["me"], {
+        user: data.user,
+        account: data.account,
+      });
+
+      if (courseSlug) {
+        sessionStorage.setItem("selectedCourseSlug", courseSlug);
+      }
+
+      if (courseName) {
+        sessionStorage.setItem("selectedCourseName", courseName);
+      }
+
       toast.success("Registration successful.", {
         position: "top-right",
       });
-      navigate(courseSlug ? `/course/${courseSlug}` : "/courses");
+
+      const requiresVerification =
+        data.user?.isMinor === false && data.user?.emailVerified === false;
+
+      if (requiresVerification) {
+        navigate("/verify-email", {
+          replace: true,
+          state: {
+            email: data.user.email,
+            slug: courseSlug,
+            courseName,
+            resendAvailableAt: Date.now() + 60_000,
+          },
+        });
+
+        return;
+      }
+
+      navigate(courseSlug ? `/course/${courseSlug}` : "/courses", {
+        replace: true,
+      });
     },
 
     onError: (error) => {
       toast.error(
-        error?.response?.data?.message || "Failed to register user.",
+        error?.responseText ||
+          error?.response?.data?.message ||
+          error?.message ||
+          "Failed to register user.",
         {
           position: "top-right",
         },

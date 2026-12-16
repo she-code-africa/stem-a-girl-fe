@@ -127,9 +127,11 @@ const CoursePageHero = ({
               </li>
             </ul>
 
-            <div className="mt-6 w-full">
-              <CourseProgress progress={progress} />
-            </div>
+            {user && (
+              <div className="mt-6 w-full">
+                <CourseProgress progress={progress} />
+              </div>
+            )}
           </article>
         </div>
       </div>

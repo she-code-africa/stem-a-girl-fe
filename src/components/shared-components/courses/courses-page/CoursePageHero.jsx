@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import  { useState } from "react";
 import { IoCode } from "react-icons/io5";
 import { FaRegClock, FaRegCircleCheck } from "react-icons/fa6";
 import Ribbon from "../../icons/Ribbon";

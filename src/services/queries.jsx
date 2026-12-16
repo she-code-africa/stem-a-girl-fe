@@ -12,8 +12,6 @@ export const getReports = async () => {
 };
 
 export const getAllTestimonials = async () => {
-  // const testimonials = await axios.get(`${baseURL}api/testimonials`);
-  // return testimonials.data.data;
   return api.get("/api/testimonials");
 };
 
@@ -34,9 +32,6 @@ export const getACourse = async (slug) => {
 
 //outreach
 export const getOutreach = async () => {
-  // const outreach = await axios.get(`${baseURL}api/outreach`);
-  // return outreach?.data?.data;
-
   return api.get("/api/outreach");
 };
 
@@ -78,10 +73,7 @@ export const getMyLearning = async () => {
 };
 
 export const getCertificates = async (certificateId) => {
-  return api.get(
-    `/api/learning/certificates/${certificateId}/download`,
-    {
-      responseType: "blob",
-    },
-  );
+  return api.get(`/api/learning/certificates/${certificateId}/download`, {
+    responseType: "blob",
+  });
 };

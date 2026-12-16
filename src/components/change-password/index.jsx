@@ -104,10 +104,18 @@ const ChangePassword = () => {
   };
 
   // STEP 2: Change the user's password
+
   const onSubmit = async (data) => {
     if (step !== 2 || isSubmitting) return;
 
     setError("");
+
+    const userId = user?.id || user?._id;
+
+    if (!userId) {
+      setError("Unable to retrieve your account information.");
+      return;
+    }
 
     const payload = {
       currentPassword: data.oldPassword,
@@ -115,7 +123,10 @@ const ChangePassword = () => {
     };
 
     try {
-      await changePasswordMutation(payload, user.id);
+      await changePasswordMutation({
+        userId,
+        payload,
+      });
 
       reset();
       setStep(3);

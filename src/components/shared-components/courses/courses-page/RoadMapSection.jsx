@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import HeadingThree from "../../typography/HeadingThree";
 import WeekCards from "../cards/roadmap-section/WeekCards";
@@ -143,6 +142,15 @@ const RoadMapSection = ({
                   className="w-full mt-[18px] flex items-center font-figtree text-base justify-center rounded-[30px] h-[55px] bg-primaryPink text-white duration-300 transition-colors hover:bg-primaryBtnHover"
                 >
                   Create Account
+                </Link>
+
+                <Link
+                  to="/sign-in"
+                  state={{ courseName, slug }}
+                  onClick={saveCourseName}
+                  className="w-full mt-[18px] flex items-center font-figtree text-base justify-center rounded-[30px] border h-[55px] bg-white border-primaryPink text-primaryPink duration-300 transition-colors hover:text-white hover:bg-primaryBtnHover"
+                >
+                  Sign In
                 </Link>
               </article>
             ) : isEnrolled && isCourseCompleted ? (

@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { getAllCourses } from "../services/queries";
+import { getUnauthenticatedPublishedCourses } from "../services/queries";
 
 import NavCodeTagIcon from "../components/shared-components/icons/NavCodeTagIcon";
 import NavGameControlIcon from "../components/shared-components/icons/NavGameControlIcon";
@@ -11,7 +11,7 @@ export const useDynamicCourseNav = () => {
 
   const { data: courses, isLoading } = useQuery({
     queryKey: ["courses"],
-    queryFn: getAllCourses,
+    queryFn: getUnauthenticatedPublishedCourses,
   });
 
   const getIcon = (title) => {
@@ -30,7 +30,7 @@ export const useDynamicCourseNav = () => {
       )
       .map((course) => ({
         title: course.title,
-        url: `/course/${course._id}`,
+        url: `/course/${course.slug}`,
         icon: getIcon(course.title),
       }))
       .sort((a, b) => {
@@ -50,7 +50,6 @@ export const useDynamicCourseNav = () => {
 
   return { courseDropdown, isLoading, coursesLinks };
 };
-
 
 export const monthToNumber = (month) => {
   switch (month.toLowerCase()) {

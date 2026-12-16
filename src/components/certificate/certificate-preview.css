@@ -1,0 +1,216 @@
+@font-face {
+  font-family: "SAG Thunder";
+  src: url("../../assets/fonts/Thunder-SemiBoldLC.ttf") format("truetype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Native dialog sits above the sticky navigation bar. */
+.sag-certificate-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  padding: 0;
+  width: min(94vw, 938px);
+  max-width: none;
+  max-height: 92vh;
+  max-height: 92dvh;
+  border: 0;
+  border-radius: 20px;
+  background: white;
+  color: #101828;
+  overflow: auto;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 25%);
+}
+
+.sag-certificate-dialog::backdrop {
+  background: rgb(0 0 0 / 58%);
+}
+
+.sag-certificate-dialog__body {
+  padding: 24px;
+  font-family: "Figtree", sans-serif;
+}
+
+.sag-certificate-dialog__header,
+.sag-certificate-dialog__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.sag-certificate-dialog__header {
+  margin-bottom: 20px;
+}
+.sag-certificate-dialog__footer {
+  margin-top: 20px;
+}
+
+.sag-certificate-dialog__close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border: 1px solid #e5e7eb;
+  border-radius: 50%;
+  background: white;
+  cursor: pointer;
+}
+
+.sag-certificate-dialog__close:hover {
+  background: #fdf2f8;
+}
+
+.sag-certificate-dialog__scroll {
+  overflow: auto;
+  background: #f7f3f6;
+  padding: 16px;
+  border: 1px solid #eadfe6;
+  border-radius: 10px;
+}
+
+/* Preserve the 842 × 595 landscape layout at every display size.
+   Container query units scale the type and spacing with the certificate. */
+.sag-certificate-stage {
+  width: 842px;
+  max-width: 100%;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+
+.sag-certificate-stage--zoomed {
+  max-width: none;
+  margin-inline: 0;
+}
+
+.sag-certificate,
+.sag-certificate * {
+  box-sizing: border-box;
+}
+
+.sag-certificate {
+  width: 100%;
+  aspect-ratio: 842 / 595;
+  display: grid;
+  grid-template-columns: 269fr 573fr;
+  background: white;
+  color: black;
+  font-family: "Figtree", sans-serif;
+  text-align: left;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 8%);
+}
+
+.sag-certificate__logo-panel {
+  background-color: #ffb8e0;
+  padding-top: 10.9264cqw; /* 92px */
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.sag-certificate__logo-panel img {
+  width: 18.7648cqw; /* 158px */
+  height: 18.7648cqw;
+  border-radius: 50%;
+  object-fit: contain;
+}
+
+.sag-certificate__content {
+  min-width: 0;
+  padding: 10.9264cqw 1.2cqw 0 9.1449cqw;
+  background: white;
+}
+
+.sag-certificate .sag-certificate__heading {
+  font-family: "SAG Thunder", "Figtree", sans-serif;
+  font-weight: 600;
+  font-size: 7.0071cqw; /* 59px: fit within the original panel */
+  line-height: 1.08;
+  color: #b70569;
+  text-transform: uppercase;
+  margin: 0;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.sag-certificate .sag-certificate__certify {
+  font-size: 1.7815cqw; /* 15px */
+  line-height: 1.2;
+  margin: 4.7506cqw 0 0; /* 40px */
+}
+
+.sag-certificate__name {
+  width: 51.1876cqw;
+  min-height: 6.4133cqw; /* Original 54px name space */
+  display: flex;
+  align-items: flex-end;
+  padding-bottom: 0.7126cqw;
+  font-size: 3.0879cqw;
+  font-weight: 700;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  color: #101828;
+}
+
+.sag-certificate__divider {
+  width: 39.5487cqw; /* 333px */
+  height: 0.1188cqw;
+  background: black;
+}
+
+.sag-certificate__programme {
+  padding-top: 1.9002cqw;
+  width: 44.4181cqw; /* 374px */
+  font-size: 1.7815cqw;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.sag-certificate__programme p {
+  margin: 0 0 2.4941cqw;
+}
+.sag-certificate__programme p:last-child {
+  margin-bottom: 0;
+}
+.sag-certificate__programme span {
+  font-style: italic;
+  font-weight: 700;
+  color: #b70569;
+}
+
+.sag-certificate__issue {
+  margin-top: 3.5629cqw; /* 30px */
+  width: 51.1876cqw; /* 431px */
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sag-certificate__issue p {
+  margin: 0;
+  font-size: 1.5439cqw; /* 13px */
+  color: #b70569;
+}
+
+.sag-certificate__issue img {
+  width: 9.5012cqw; /* 80px */
+  height: 9.5012cqw;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .sag-certificate-dialog__body {
+    padding: 16px;
+  }
+  .sag-certificate-dialog__scroll {
+    padding: 8px;
+  }
+  .sag-certificate-dialog__footer {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}

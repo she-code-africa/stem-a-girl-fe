@@ -2,15 +2,50 @@ import HeadingThree from "../shared-components/typography/HeadingThree";
 import CourseCard from "../shared-components/courses/cards/CourseCard";
 import { coursesData, howItWorks } from "../../utils/staticData";
 import { useQuery } from "@tanstack/react-query";
-import { getUnauthenticatedPublishedCourses } from "../../services/queries";
+import {
+  getUnauthenticatedPublishedCourses,
+  getMyLearning,
+} from "../../services/queries";
 import ApiLoading from "../loaders/ApiLoading";
 import CodeTag from "../shared-components/icons/CodeTag";
+import useUserProfile from "../hooks/useUserProfile";
 
 const CoursesPage = () => {
-  const { data, isLoading } = useQuery({
+  const { user, isLoading: loadingUserData } = useUserProfile();
+
+  const userId = user?.id ?? user?._id;
+
+  // Get all available courses
+  const { data, isLoading, isError } = useQuery({
     queryKey: ["courses"],
     queryFn: getUnauthenticatedPublishedCourses,
   });
+
+  // Get the learner's enrolled courses
+  const {
+    data: enrollments,
+    isLoading: loadingEnrollments,
+    isError: enrollmentError,
+  } = useQuery({
+    queryKey: ["learning", userId],
+    queryFn: getMyLearning,
+    enabled: !!userId,
+  });
+
+  // Find the learner's ongoing course
+  const activeCourse = enrollments?.find(
+    (course) =>
+      course.progress?.status === "IN_PROGRESS" ||
+      course.progress?.status === "NOT_STARTED",
+  );
+
+  // Check whether the learner has completed any course
+  const hasCompletedCourse = enrollments?.some(
+    (course) => course.progress?.status === "COMPLETED",
+  );
+
+  const isCheckingEnrollments =
+    loadingUserData || (!!userId && loadingEnrollments);
 
   const handleFindCourseBg = (course) => {
     return coursesData.find(
@@ -20,10 +55,10 @@ const CoursesPage = () => {
 
   return (
     <>
-      <section className="w-full bg-primaryPink  font-figtree">
+      <section className="w-full bg-primaryPink font-figtree">
         <div className="flex max-w-[1040px] mx-auto w-[90%] min-h-[398px] justify-center items-center">
           <article className="w-full text-center">
-            <h1 className="text-white text-[64px] lg:text-9xl lg:leading-[130px] md:text-8xl leading-normal  font-semibold text-center">
+            <h1 className="text-white text-[64px] lg:text-9xl lg:leading-[130px] md:text-8xl leading-normal font-semibold text-center">
               Online Courses
             </h1>
 
@@ -43,20 +78,47 @@ const CoursesPage = () => {
             textColor="text-primaryPink text-center"
           />
 
+          {/* Message after completing a course */}
+          {userId && !activeCourse && hasCompletedCourse && (
+            <p className="w-full max-w-[950px] mx-auto mt-5 text-center font-figtree text-lg sm:text-xl md:text-2xl text-black">
+              You can only access one course at a time. Complete your current
+              course before you can access or enroll in another course.
+            </p>
+          )}
+
           <section className="mt-[50px] flex flex-wrap items-stretch justify-center gap-8 w-full">
-            {isLoading ? (
+            {isLoading || isCheckingEnrollments ? (
               <ApiLoading />
-            ) : data.length > 0 ? (
+            ) : isError ? (
+              <p className="w-full text-center text-lg">
+                Unable to retrieve courses. Please try again.
+              </p>
+            ) : data?.length > 0 ? (
               data.map((course) => {
-                const icon = handleFindCourseBg(course)?.icon ? (
-                  handleFindCourseBg(course)?.icon
-                ) : (
-                  <CodeTag />
+                const courseStyle = handleFindCourseBg(course);
+
+                const icon = courseStyle?.icon || <CodeTag />;
+
+                const gradient = courseStyle?.cardGradient || "bg-pinkGradient";
+
+                // Find this course in the learner's enrollments
+                const enrolledCourse = enrollments?.find(
+                  (item) => item.slug === course.slug,
                 );
 
-                const gradient = handleFindCourseBg(course)?.cardGradient
-                  ? handleFindCourseBg(course)?.cardGradient
-                  : "bg-pinkGradient";
+                // Get the learner's status for this course
+                const status = enrolledCourse?.progress?.status;
+
+                const isCompleted = status === "COMPLETED";
+
+                // Disable courses that are not the ongoing course
+                // unless the learner has already completed them
+                const isDisabled =
+                  (!!userId && enrollmentError) ||
+                  (!!activeCourse &&
+                    activeCourse.slug !== course.slug &&
+                    !isCompleted);
+
                 return (
                   <div
                     className="w-full md:w-[calc((100%-2rem)/2)] lg:w-[calc((100%-4rem)/3)]"
@@ -67,10 +129,12 @@ const CoursesPage = () => {
                       customClass={gradient}
                       title={course.title}
                       description={course.description}
-                      level={course?.modules?.length || 0}
+                      level={course.totalWeeks ?? course.modules?.length ?? 0}
                       duration={course.estimatedHours}
                       proficiency={course.difficulty}
                       url={`/course/${course.slug}`}
+                      status={status}
+                      disabled={isDisabled}
                     />
                   </div>
                 );
@@ -81,6 +145,22 @@ const CoursesPage = () => {
               </p>
             )}
           </section>
+
+          {/* Message when a course is ongoing */}
+          {userId && activeCourse && !enrollmentError && (
+            <p className="w-full mt-[50px] italic text-center text-2xl font-figtree text-[#B70569]">
+              Complete your current course before you can access or enroll in
+              another course.
+            </p>
+          )}
+
+          {/* Enrollment request error */}
+          {userId && enrollmentError && (
+            <p className="w-full mt-[50px] text-center text-2xl font-figtree text-[#B70569]">
+              Unable to retrieve your learning progress. Please refresh the page
+              and try again.
+            </p>
+          )}
         </div>
       </section>
 

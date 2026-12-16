@@ -26,6 +26,7 @@ import ChangePasswordPage from "./pages/change-password";
 import AccountDeactivatedPage from "./pages/account-deactivated";
 import Certificates from "./pages/certificates";
 import DeclineConsent from "./pages/consent-page/DeclineConsent";
+import AccountGuard from "./components/guard/AccountGuard";
 
 const queryClient = new QueryClient();
 
@@ -52,7 +53,7 @@ function App() {
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/outreach" element={<OutreachPage />} />
-          <Route path="/course/:id" element={<CoursePage />} />
+
           <Route path="/register" element={<CreateAccount />} />
           <Route path="/sign-in" element={<SignInPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -60,12 +61,17 @@ function App() {
           <Route path="/approve/:id" element={<ConsentPageComponent />} />
           <Route path="/decline/:id" element={<DeclineConsent />} />
           <Route path="/reset-password/:id" element={<NewPasswordPage />} />
-          <Route path="/change-password" element={<ChangePasswordPage />} />
+
           <Route
             path="/account-deactivated"
             element={<AccountDeactivatedPage />}
           />
-          <Route path="/certificates" element={<Certificates />} />
+
+          <Route element={<AccountGuard />}>
+            <Route path="/course/:id" element={<CoursePage />} />
+            <Route path="/change-password" element={<ChangePasswordPage />} />
+            <Route path="/certificates" element={<Certificates />} />
+          </Route>
 
           <Route path="/courses" element={<Courses />} />
           <Route path="/stem-clubs" element={<StemClubs />} />

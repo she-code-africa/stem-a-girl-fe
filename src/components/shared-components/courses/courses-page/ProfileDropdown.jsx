@@ -7,6 +7,7 @@ import {
   logoutUser,
   changeAvatar as updateUserAvatar,
 } from "../../../../services/mutations";
+import { FaAngleDown } from "react-icons/fa6";
 
 const menuItems = [
   {
@@ -201,16 +202,22 @@ const ProfileDropdown = ({ avatar, avatars, user, slug }) => {
 
           <button
             type="button"
-            className="relative h-[50px] w-[50px] shrink-0 rounded-full overflow-hidden cursor-pointer"
+            className="relative flex items-center gap-2 shrink-0  cursor-pointer"
             onClick={handleToggleDropdown}
             aria-label="Open profile menu"
             aria-expanded={openDropdown}
             aria-busy={loading}
           >
-            <img
-              src={currentAvatar}
-              alt="User Avatar"
-              className="w-full h-full object-cover"
+            <span className="block h-[50px] w-[50px] ">
+              <img
+                src={currentAvatar}
+                alt="User Avatar"
+                className="w-full h-full object-cover"
+              />
+            </span>
+
+            <FaAngleDown
+              className={`text-white text-2xl transition-all duration-300 ${openDropdown ? "-rotate-180" : "rotate-0"}`}
             />
 
             {loading && <AvatarLoader />}

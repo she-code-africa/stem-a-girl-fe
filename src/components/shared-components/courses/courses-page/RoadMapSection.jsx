@@ -1,9 +1,12 @@
-import { useState } from "react";
 import HeadingThree from "../../typography/HeadingThree";
 import WeekCards from "../cards/roadmap-section/WeekCards";
 import { ApiLoading, EmptyResponse } from "../../..";
 import { Link, useNavigate } from "react-router-dom";
 import Exclamation from "../../icons/Exclamation";
+import { useEffect, useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { toast } from "react-toastify";
+import { resendConsentMail } from "../../../../services/mutations";
 
 const RoadMapSection = ({
   courseData,
@@ -21,6 +24,98 @@ const RoadMapSection = ({
   const navigate = useNavigate();
 
   const [selectedLesson, setSelectedLesson] = useState(null);
+
+  const queryClient = useQueryClient();
+
+  const [resendAvailableAt, setResendAvailableAt] = useState(0);
+  const [countdown, setCountdown] = useState(0);
+
+  const RESEND_COOLDOWN = 5 * 60;
+
+  // Countdown timer
+  useEffect(() => {
+    const updateCountdown = () => {
+      const remaining = Math.max(
+        0,
+        Math.ceil((resendAvailableAt - Date.now()) / 1000),
+      );
+
+      setCountdown(remaining);
+    };
+
+    updateCountdown();
+
+    if (resendAvailableAt <= Date.now()) return;
+
+    const interval = setInterval(updateCountdown, 1000);
+
+    return () => clearInterval(interval);
+  }, [resendAvailableAt]);
+
+  const { mutate: resendMail, isPending: isResendingMail } = useMutation({
+    mutationFn: resendConsentMail,
+
+    retry: false,
+
+    onSuccess: (data) => {
+      toast.success(
+        data?.guardianEmail
+          ? `Consent email sent to ${data.guardianEmail}.`
+          : "Consent email sent successfully.",
+        {
+          position: "top-right",
+        },
+      );
+
+      setResendAvailableAt(Date.now() + RESEND_COOLDOWN * 1000);
+    },
+
+    onError: (error) => {
+      const status = error?.statusCode || error?.response?.status;
+
+      const message =
+        error?.responseText ||
+        error?.response?.data?.message ||
+        error?.message ||
+        "Failed to resend consent email.";
+
+      toast.error(message, {
+        position: "top-right",
+      });
+
+      if (status === 429) {
+        setResendAvailableAt(Date.now() + RESEND_COOLDOWN * 1000);
+      }
+
+      // Refresh account information if consent has
+      // already been approved or the deadline has expired.
+      if ([400, 403, 409, 410].includes(status)) {
+        queryClient.invalidateQueries({
+          queryKey: ["me"],
+        });
+      }
+    },
+  });
+
+  const handleResendConsentMail = () => {
+    if (
+      !user?.isMinor ||
+      account?.status !== "PENDING_CONSENT" ||
+      isResendingMail ||
+      countdown > 0
+    ) {
+      return;
+    }
+
+    resendMail();
+  };
+
+  const formatCountdown = (seconds) => {
+    const minutes = Math.floor(seconds / 60);
+    const remainingSeconds = seconds % 60;
+
+    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
+  };
 
   const isCourseCompleted = courseProgress?.status === "COMPLETED";
 
@@ -104,9 +199,20 @@ const RoadMapSection = ({
 
                     <button
                       type="button"
-                      className="w-full h-[34.59px] flex items-center justify-center max-w-[111.17px] rounded-[5.02px] bg-primaryPink hover:bg-primaryBtnHover text-white duration-300 transition-colors font-figtree text-[10.04px]"
+                      onClick={handleResendConsentMail}
+                      disabled={isResendingMail || countdown > 0}
+                      className="w-full shrink-0 h-[34.59px] flex items-center justify-center gap-1.5 max-w-[111.17px] rounded-[5.02px] bg-primaryPink hover:bg-primaryBtnHover text-white duration-300 transition-colors font-figtree text-[10.04px] disabled:bg-[#FDC0E3] disabled:text-[#434343] disabled:cursor-not-allowed"
                     >
-                      Send mail again
+                      {isResendingMail ? (
+                        <>
+                          <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
+                          Sending...
+                        </>
+                      ) : countdown > 0 ? (
+                        `Resend in ${formatCountdown(countdown)}`
+                      ) : (
+                        "Send mail again"
+                      )}
                     </button>
 
                     <div className="absolute -right-5 -top-5 w-10 flex items-center justify-center h-10 rounded-full shadow-black/25 shadow-md bg-[#FEFEFE]">

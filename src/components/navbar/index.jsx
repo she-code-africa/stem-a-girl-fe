@@ -1,12 +1,14 @@
-import { Link, useLocation, matchPath } from "react-router-dom";
+import { Link, useLocation, useNavigate, matchPath } from "react-router-dom";
+
 import { FaBars } from "react-icons/fa6";
-import { FaTimes } from "react-icons/fa";
+import { FaTimes, FaChevronLeft } from "react-icons/fa";
 import { useRef, useState, useEffect } from "react";
 
 import sagLogo from "../../assets/images/new-logo/SAG-new-logo.png";
 import MenuLinks from "./MenuLinks";
 import { useDynamicCourseNav } from "../../utils/helper";
 
+// Routes where guests can see the navigation menu
 const whitelistedUrls = [
   "/",
   "/courses",
@@ -15,11 +17,33 @@ const whitelistedUrls = [
   "/contact-us",
 ];
 
+// Routes where the Back button should not appear
+const excludedBackUrls = [
+  "/auth/*",
+  "/register/*",
+  "/create-account/*",
+  "/sign-up/*",
+  "/signup/*",
+  "/sign-in/*",
+  "/login/*",
+  "/forgot-password/*",
+  "/forget-password/*",
+  "/reset-password/*",
+  "/change-password/*",
+  "/password-changed/*",
+  "/password-changed-successfully/*",
+  "/verify-email/*",
+  "/verify-otp/*",
+  "/course/*",
+  "/",
+];
+
 const NavigationBar = ({ user, loadingUserInfo }) => {
   const [isNavOpen, setIsNavOpen] = useState(false);
   const [showDropdown, setShowDropdown] = useState(null);
 
   const { pathname } = useLocation();
+  const navigate = useNavigate();
 
   const { courseDropdown, isLoading } = useDynamicCourseNav();
 
@@ -30,8 +54,16 @@ const NavigationBar = ({ user, loadingUserInfo }) => {
     matchPath({ path: route, end: true }, pathname),
   );
 
+  // Check if the Back button should be hidden
+  const isExcludedBackRoute = excludedBackUrls.some((route) =>
+    matchPath({ path: route, end: true }, pathname),
+  );
+
   // Only guests on whitelisted routes can see the menu
   const showMenu = !loadingUserInfo && !user && isWhitelistedRoute;
+
+  // Only logged-in users can see the Back button
+  const showBackButton = !loadingUserInfo && !!user && !isExcludedBackRoute;
 
   const navigationMenu = [
     {
@@ -60,6 +92,20 @@ const NavigationBar = ({ user, loadingUserInfo }) => {
     },
   ];
 
+  // Handle Back button
+  const handleGoBack = () => {
+    // Check if there is a previous page in the router history
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+      return;
+    }
+
+    // Fallback when the user opens a page directly
+    navigate(pathname === "/courses" ? "/" : "/courses", {
+      replace: true,
+    });
+  };
+
   // Close dropdown when clicking outside the navigation
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -84,11 +130,12 @@ const NavigationBar = ({ user, loadingUserInfo }) => {
   return (
     <nav
       ref={navRef}
-      className="sticky top-0 bg-white py-5 text-sealBrown font-mulish z-[20] font-figtree"
+      className="sticky top-0 bg-white py-4 drop-shadow-md text-sealBrown z-[20] font-figtree"
     >
-      <section className="w-[90%] max-w-[1280px] mx-auto flex gap-8 items-center">
-        <div className="flex justify-between w-full lg:w-fit">
-          <Link to="/" className="w-full max-w-[110px] h-[110px] block">
+      <section className="w-[90%] max-w-[1280px] mx-auto flex gap-8 items-center justify-between">
+        {/* Logo and mobile navigation toggle */}
+        <div className="flex justify-between items-center w-full lg:w-fit">
+          <Link to="/" className="w-full max-w-[90px] h-[90px] block">
             <img
               src={sagLogo}
               alt="Stem-a-girl-logo"
@@ -112,7 +159,7 @@ const NavigationBar = ({ user, loadingUserInfo }) => {
           )}
         </div>
 
-        {/* Navigation menu */}
+        {/* Guest navigation menu */}
         {showMenu && (
           <div
             className={`bg-white menu-items w-full min-h-[90vh] lg:min-h-[unset] lg:flex lg:items-center lg:justify-between ${
@@ -142,6 +189,19 @@ const NavigationBar = ({ user, loadingUserInfo }) => {
               </Link>
             </div>
           </div>
+        )}
+
+        {/* Back button for authenticated users */}
+        {showBackButton && (
+          <button
+            type="button"
+            onClick={handleGoBack}
+            aria-label="Go back to previous page"
+            className="shrink-0 ml-auto cursor-pointer flex items-center justify-center gap-1.5 text-primaryPink hover:text-[#5C0335] transition-colors duration-300 font-figtree text-base font-medium"
+          >
+            <FaChevronLeft className="text-xs" />
+            Back
+          </button>
         )}
       </section>
     </nav>

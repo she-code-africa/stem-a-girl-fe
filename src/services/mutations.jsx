@@ -17,6 +17,18 @@ export const registerAUser = async (payload) => {
   return api.post("/api/auth/register", payload);
 };
 
+export const verifyOtp = async (payload) => {
+  return await api.post("/api/auth/verify-email", payload);
+};
+
+export const resendVerificationOtp = async () => {
+  return await api.post("/api/auth/verify-email/resend");
+};
+
+export const resendConsentMail = async () => {
+  return await api.post("/api/consent/resend");
+};
+
 export const loginUser = async (payload) => {
   return api.post("/api/auth/login", payload);
 };

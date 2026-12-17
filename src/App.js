@@ -27,6 +27,7 @@ import AccountDeactivatedPage from "./pages/account-deactivated";
 import Certificates from "./pages/certificates";
 import DeclineConsent from "./pages/consent-page/DeclineConsent";
 import AccountGuard from "./components/guard/AccountGuard";
+import NotFoundPage from "./pages/not-found";
 
 const queryClient = new QueryClient();
 
@@ -51,6 +52,7 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <Suspense fallback={<PageLoader />}>
         <Routes>
+          <Route path="*" element={<NotFoundPage />} />
           <Route path="/" element={<HomePage />} />
           <Route path="/outreach" element={<OutreachPage />} />
 

@@ -55,7 +55,6 @@ export const changeAvatar = async (payload, id) => {
 
 // enroll in a course
 export const enrollInCourse = async (slug, guestProgress) => {
-  console.log(slug, guestProgress);
   return api.post(
     `/api/learning/courses/${slug}/enroll`,
     guestProgress ? { guestProgress } : {},

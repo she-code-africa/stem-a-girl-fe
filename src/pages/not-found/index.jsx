@@ -68,8 +68,7 @@ const NotFoundPage = () => {
             {/* Description */}
 
             <p className="text-center mt-4 w-full max-w-[448px] mx-auto text-lg sm:text-xl font-medium font-figtree text-[#333333] leading-relaxed">
-              We couldn’t find the page you were looking for. It may have moved,
-              or the link may no longer work. Let’s get you back to learning.
+              We couldn’t find the page you were looking for. 
             </p>
 
             {/* Redirect buttons */}

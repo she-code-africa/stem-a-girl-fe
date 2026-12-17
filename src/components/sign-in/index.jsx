@@ -64,7 +64,7 @@ const SignIn = () => {
       navigate(courseSlug ? `/course/${courseSlug}` : "/courses");
     },
     onError: (error) => {
-      setError(error?.response?.data?.message || "Failed to log in user.");
+      setError(error?.response?.data?.message || "User does not exist!");
     },
   });
 

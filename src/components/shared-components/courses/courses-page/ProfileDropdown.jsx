@@ -41,8 +41,9 @@ const ProfileDropdown = ({ avatar, avatars, user, slug }) => {
 
   const wrapperRef = useRef(null);
 
-  // Use the user's saved avatar or the default avatar
-  const currentAvatar = user?.avatar || avatar;
+  const currentAvatar = user?.avatar
+    ? `${user.avatar}?v=${Date.now()}`
+    : avatar;
 
   // LOGOUT MUTATION
   const { mutate: logOut, isPending } = useMutation({

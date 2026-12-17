@@ -77,3 +77,11 @@ export const getCertificates = async (certificateId) => {
     responseType: "blob",
   });
 };
+
+export const getCourseRoadmap = async (slug) => {
+  return await api.get(`/api/courses/${slug}/roadmap`);
+};
+
+export const getCourseLesson = async (slug, lessonId) => {
+  return await api.get(`/api/courses/${slug}/lessons/${lessonId}`);
+};

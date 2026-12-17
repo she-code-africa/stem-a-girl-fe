@@ -185,7 +185,7 @@ const CreateAccountPage = () => {
       password: data.password,
       // Retains your current minor registration field mapping. If your
       // form has a separate guardianEmail, use it instead of data.email.
-      ...(!isAdult ? { guardianEmail: data.guardianEmail || data.email } : {}),
+      ...(!isAdult ? { guardianEmail: data.email } : {}),
       grade: isAdult ? "undergraduate" : "junior_high",
       birthMonth: monthToNumber(data.month),
       birthYear: parseInt(data.year, 10),

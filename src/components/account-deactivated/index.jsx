@@ -1,9 +1,32 @@
-
 import GlobalLayout from "../layouts/GlobalLayout";
 import accountDeactivated from "../../assets/images/deactivatedBg.png";
-import { Link } from "react-router-dom";
+
+import { useNavigate } from "react-router-dom";
+import { useQueryClient } from "@tanstack/react-query";
 
 const AccountDeactivated = () => {
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+
+  const handleCreateAccount = async () => {
+    // Remove the deactivated account's token
+    localStorage.removeItem("accessToken");
+
+    // Cancel ongoing requests
+    await queryClient.cancelQueries();
+
+    // Clear the previous learner's cached data
+    queryClient.clear();
+
+    // Remove the previous course selection
+    sessionStorage.removeItem("selectedCourseSlug");
+    sessionStorage.removeItem("selectedCourseName");
+
+    // Redirect to registration
+    navigate("/register", {
+      replace: true,
+    });
+  };
   return (
     <>
       <GlobalLayout>
@@ -22,13 +45,13 @@ const AccountDeactivated = () => {
                   days
                 </p>
 
-                <Link
-                  to="/register"
+                <button
+                  onClick={handleCreateAccount}
                   className="cursor-pointer mt-10 w-full max-w-[448px] bg-primaryPink hover:bg-primaryBtnHover duration-300 transition-colors rounded-[30px] h-[55px] text-base text-white font-figtree flex items-center justify-center"
-                  type="submit"
+                  type="button"
                 >
                   Create Account
-                </Link>
+                </button>
               </div>
             </section>
 

@@ -3,11 +3,17 @@ import WeekCards from "../cards/roadmap-section/WeekCards";
 import { ApiLoading, EmptyResponse } from "../../..";
 import { Link, useNavigate } from "react-router-dom";
 import Exclamation from "../../icons/Exclamation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "react-toastify";
 import { resendConsentMail } from "../../../../services/mutations";
 import { getCourseLesson } from "../../../../services/queries";
+import {
+  getRegistrationEnrollment,
+  clearRegistrationEnrollment,
+  completeRegistrationEnrollment,
+  enrollmentErrorMessage,
+} from "../../../../utils/registrationEnrollment";
 
 const RESEND_COOLDOWN = 5 * 60;
 
@@ -28,6 +34,8 @@ const RoadMapSection = ({
   const queryClient = useQueryClient();
 
   const [selectedLesson, setSelectedLesson] = useState(null);
+  const deferredAttemptRef = useRef(null);
+  const [isFinishingEnrollment, setIsFinishingEnrollment] = useState(false);
 
   const [resendAvailableAt, setResendAvailableAt] = useState(0);
   const [countdown, setCountdown] = useState(0);
@@ -60,6 +68,42 @@ const RoadMapSection = ({
 
   const isCourseCompleted =
     hasEnrollment && courseProgress?.status === "COMPLETED";
+
+  // Finish a deferred or interrupted registration enrollment once the
+  // account is active and the selected course is opened.
+  // A successful signup enrollment is never repeated here.
+  useEffect(() => {
+    if (!canAccessLearning || isLoading || isEnrolling) return;
+    const intent = getRegistrationEnrollment(user);
+    if (!intent || intent.slug !== slug) return;
+    if (hasEnrollment) {
+      clearRegistrationEnrollment(user);
+      return;
+    }
+    if (!canEnroll) return;
+    const key = `${user.id ?? user._id}:${slug}`;
+    if (deferredAttemptRef.current === key) return;
+    deferredAttemptRef.current = key;
+    setIsFinishingEnrollment(true);
+    completeRegistrationEnrollment({ user, account, queryClient })
+      .then((result) => {
+        if (result.status === "enrolled")
+          toast.success("Enrollment successful!");
+        if (result.status === "failed")
+          toast.error(enrollmentErrorMessage(result.error));
+      })
+      .finally(() => setIsFinishingEnrollment(false));
+  }, [
+    canAccessLearning,
+    canEnroll,
+    hasEnrollment,
+    isLoading,
+    isEnrolling,
+    slug,
+    user,
+    account,
+    queryClient,
+  ]);
 
   // Countdown timer
 
@@ -237,7 +281,7 @@ const RoadMapSection = ({
   // Prevent unauthorized enrollment
 
   const handleEnroll = () => {
-    if (!canEnroll || isEnrolling) return;
+    if (!canEnroll || isEnrolling || isFinishingEnrollment) return;
 
     return onEnroll?.();
   };
@@ -412,6 +456,10 @@ const RoadMapSection = ({
                   parent or guardian to approve your account.
                 </p>
 
+                <p className="mt-3 text-center text-base font-figtree text-[#666666]">
+                  Once your account is approved, you can continue learning.
+                </p>
+
                 <button
                   type="button"
                   onClick={() => navigate("/courses")}
@@ -479,10 +527,12 @@ const RoadMapSection = ({
                 <button
                   type="button"
                   onClick={handleEnroll}
-                  disabled={isEnrolling}
+                  disabled={isEnrolling || isFinishingEnrollment}
                   className="w-full mt-[18px] flex items-center font-figtree text-base justify-center rounded-[30px] h-[55px] bg-primaryPink text-white duration-300 transition-colors hover:bg-primaryBtnHover disabled:bg-[#E6DBE1] disabled:cursor-not-allowed"
                 >
-                  {isEnrolling ? "Enrolling..." : "Enroll in this course"}
+                  {isEnrolling || isFinishingEnrollment
+                    ? "Enrolling..."
+                    : "Enroll in this course"}
                 </button>
 
                 <button

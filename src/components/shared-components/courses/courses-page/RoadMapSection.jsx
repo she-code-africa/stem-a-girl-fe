@@ -16,8 +16,6 @@ import {
   enrollmentErrorMessage,
 } from "../../../../utils/registrationEnrollment";
 
-const RESEND_COOLDOWN = 5 * 60;
-
 // Check whether an API error is caused by account deactivation
 const isInactiveAccountError = (error) => {
   const status = Number(error?.statusCode ?? error?.response?.status);
@@ -62,10 +60,6 @@ const RoadMapSection = ({
   const deferredAttemptRef = useRef(null);
 
   const [isFinishingEnrollment, setIsFinishingEnrollment] = useState(false);
-
-  const [resendAvailableAt, setResendAvailableAt] = useState(0);
-
-  const [countdown, setCountdown] = useState(0);
 
   const [accountDeactivated, setAccountDeactivated] = useState(false);
 
@@ -209,29 +203,9 @@ const RoadMapSection = ({
     queryClient,
   ]);
 
-  // Resend consent countdown timer
-
-  useEffect(() => {
-    const updateCountdown = () => {
-      const remaining = Math.max(
-        0,
-        Math.ceil((resendAvailableAt - Date.now()) / 1000),
-      );
-
-      setCountdown(remaining);
-    };
-
-    updateCountdown();
-
-    if (resendAvailableAt <= Date.now()) return;
-
-    const interval = setInterval(updateCountdown, 1000);
-
-    return () => clearInterval(interval);
-  }, [resendAvailableAt]);
-
   // Resend parental consent email
 
+  // Resend parental consent email
   const { mutate: resendMail, isPending: isResendingMail } = useMutation({
     mutationFn: resendConsentMail,
 
@@ -246,16 +220,28 @@ const RoadMapSection = ({
           position: "top-right",
         },
       );
-
-      setResendAvailableAt(Date.now() + RESEND_COOLDOWN * 1000);
     },
 
     onError: (error) => {
       const status = Number(error?.statusCode ?? error?.response?.status);
 
-      // Redirect inactive accounts instead
-      // of displaying an error toast
+      // Retrieve the actual backend error message
+      const message =
+        [
+          error?.response?.data?.message,
+          error?.payload?.message,
+          error?.responseText?.message,
+          error?.responseText,
+          error?.message,
+        ].find((value) => typeof value === "string" && value.trim()) ||
+        "Failed to resend consent email.";
 
+      // Display the backend error regardless of status code
+      toast.error(message, {
+        position: "top-right",
+      });
+
+      // Redirect if the learner's account is inactive
       if (isInactiveAccountError(error)) {
         setAccountDeactivated(true);
 
@@ -266,23 +252,8 @@ const RoadMapSection = ({
         return;
       }
 
-      const message =
-        error?.responseText ||
-        error?.response?.data?.message ||
-        error?.message ||
-        "Failed to resend consent email.";
-
-      toast.error(message, {
-        position: "top-right",
-      });
-
-      if (status === 429) {
-        setResendAvailableAt(Date.now() + RESEND_COOLDOWN * 1000);
-      }
-
       // Refresh account information if consent has
-      // already been approved or the deadline has expired
-
+      // already been approved or has expired
       if ([400, 403, 409, 410].includes(status)) {
         queryClient.invalidateQueries({
           queryKey: ["me"],
@@ -296,21 +267,12 @@ const RoadMapSection = ({
       isLoading ||
       isAccountDeactivated ||
       !isPendingConsent ||
-      isResendingMail ||
-      countdown > 0
+      isResendingMail
     ) {
       return;
     }
 
     resendMail();
-  };
-
-  const formatCountdown = (seconds) => {
-    const minutes = Math.floor(seconds / 60);
-
-    const remainingSeconds = seconds % 60;
-
-    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
   };
 
   // Fetch the introductory lesson using
@@ -588,7 +550,7 @@ const RoadMapSection = ({
                   <button
                     type="button"
                     onClick={handleResendConsentMail}
-                    disabled={isResendingMail || countdown > 0}
+                    disabled={isResendingMail}
                     className="w-full shrink-0 h-[34.59px] flex items-center justify-center gap-1.5 max-w-[111.17px] rounded-[5.02px] bg-primaryPink hover:bg-primaryBtnHover text-white duration-300 transition-colors font-figtree text-[10.04px] disabled:bg-[#FDC0E3] disabled:text-[#434343] disabled:cursor-not-allowed"
                   >
                     {isResendingMail ? (
@@ -596,8 +558,6 @@ const RoadMapSection = ({
                         <span className="w-3 h-3 rounded-full border-2 border-current border-t-transparent animate-spin" />
                         Sending...
                       </>
-                    ) : countdown > 0 ? (
-                      `Resend in ${formatCountdown(countdown)}`
                     ) : (
                       "Send mail again"
                     )}

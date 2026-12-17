@@ -1,23 +1,21 @@
 import { useQuery } from "@tanstack/react-query";
-import { getMe } from "../../services/queries";
+import api from "../../services/api";
 
-const useUserProfile = () => {
+const useUserProfile = (options = {}) => {
   const token = localStorage.getItem("accessToken");
 
-  const { data, isLoading, isError, error } = useQuery({
+  const query = useQuery({
     queryKey: ["me"],
-    queryFn: getMe,
-    enabled: !!token,
+    queryFn: () => api.get("/api/auth/me"),
     retry: false,
-    staleTime: 1000 * 60 * 5,
+    ...options,
+    enabled: !!token && options.enabled !== false,
   });
 
   return {
-    user: token ? data?.user : undefined,
-    account: token ? data?.account : undefined,
-    isLoading,
-    isError,
-    error,
+    ...query,
+    user: token ? query.data?.user : null,
+    account: token ? query.data?.account : null,
   };
 };
 

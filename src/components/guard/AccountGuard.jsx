@@ -1,6 +1,3 @@
-
-
-
 import { Navigate, Outlet } from "react-router-dom";
 import useUserProfile from "../hooks/useUserProfile";
 
@@ -90,41 +87,42 @@ const AccountGuard = () => {
 
   // Handle ordinary network and server errors
   if (isError || !user || !accountStatus) {
-    return (
-      <div className="w-full min-h-screen bg-[#FDF2F8] py-20 flex items-center justify-center">
-        <div className="w-[90%] max-w-[650px] mx-auto bg-white rounded-[23.94px] px-6 py-[54px]">
-          <h4 className="font-extrabold font-figtree text-2xl sm:text-[32px] text-black text-center">
-            Unable to retrieve your account
-          </h4>
+    return <Navigate to="/account-deactivated" replace />;
+    // return (
+    //   <div className="w-full min-h-screen bg-[#FDF2F8] py-20 flex items-center justify-center">
+    //     <div className="w-[90%] max-w-[650px] mx-auto bg-white rounded-[23.94px] px-6 py-[54px]">
+    //       <h4 className="font-extrabold font-figtree text-2xl sm:text-[32px] text-black text-center">
+    //         Unable to retrieve your account
+    //       </h4>
 
-          <p className="mt-3 text-center text-lg font-figtree text-[#333333]">
-            We could not retrieve your account information. Please try again.
-          </p>
+    //       <p className="mt-3 text-center text-lg font-figtree text-[#333333]">
+    //         We could not retrieve your account information. Please try again.
+    //       </p>
 
-          <button
-            type="button"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="cursor-pointer mt-8 w-full mx-auto max-w-[448px] bg-primaryPink hover:bg-primaryBtnHover duration-300 transition-colors rounded-[30px] h-[55px] text-base text-white font-figtree flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
-          >
-            {isFetching ? "Checking..." : "Try again"}
-          </button>
+    //       <button
+    //         type="button"
+    //         onClick={() => refetch()}
+    //         disabled={isFetching}
+    //         className="cursor-pointer mt-8 w-full mx-auto max-w-[448px] bg-primaryPink hover:bg-primaryBtnHover duration-300 transition-colors rounded-[30px] h-[55px] text-base text-white font-figtree flex items-center justify-center disabled:opacity-50 disabled:cursor-not-allowed"
+    //       >
+    //         {isFetching ? "Checking..." : "Try again"}
+    //       </button>
 
-          {statusCode === 401 && (
-            <button
-              type="button"
-              onClick={() => {
-                localStorage.removeItem("accessToken");
-                window.location.replace("/sign-in");
-              }}
-              className="mt-4 w-full text-primaryPink font-figtree font-medium"
-            >
-              Sign in again
-            </button>
-          )}
-        </div>
-      </div>
-    );
+    //       {statusCode === 401 && (
+    //         <button
+    //           type="button"
+    //           onClick={() => {
+    //             localStorage.removeItem("accessToken");
+    //             window.location.replace("/sign-in");
+    //           }}
+    //           className="mt-4 w-full text-primaryPink font-figtree font-medium"
+    //         >
+    //           Sign in again
+    //         </button>
+    //       )}
+    //     </div>
+    //   </div>
+    // );
   }
 
   // Active learners and learners awaiting
@@ -133,4 +131,3 @@ const AccountGuard = () => {
 };
 
 export default AccountGuard;
-

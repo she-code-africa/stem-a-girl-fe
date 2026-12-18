@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import * as yup from "yup";
 
 import GlobalLayout from "../layouts/GlobalLayout";
@@ -204,7 +204,7 @@ const CreateAccountPage = () => {
 
   return (
     <>
-      <ToastContainer />
+     
       <GlobalLayout>
         {steps > 0 ? (
           <RegisterStepOne

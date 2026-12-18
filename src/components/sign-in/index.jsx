@@ -7,7 +7,7 @@ import CustomInput from "../shared-components/inputs/CustomInput";
 import CustomPasswordInput from "../shared-components/inputs/CustomPassword";
 import { loginUser } from "../../services/mutations";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
@@ -81,7 +81,7 @@ const SignIn = () => {
 
   return (
     <>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <GlobalLayout>
         <section className="w-full bg-[#FDF2F8]">
           <div className="min-h-screen w-full flex">

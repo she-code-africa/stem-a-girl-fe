@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import { makeEnquiry } from "../../services/mutations";
 import { useMutation } from "@tanstack/react-query";
 import { PrimaryInput } from "../index";
@@ -13,19 +13,20 @@ import Recaptcha from "../Recaptcha";
 import PrimaryButton from "../shared-components/buttons/PrimaryButton";
 import HeadingThree from "../shared-components/typography/HeadingThree";
 
+const schema = yup
+  .object({
+    fullName: yup.string().required("Please enter your name"),
+    email: yup
+      .string()
+      .email("Please enter a valid email address.")
+      .required("Please enter your email address."),
+    description: yup.string().required("Please enter your message."),
+    subject: yup.string().required("Please enter your subject."),
+  })
+  .required();
+
 const ContactUsComponent = () => {
   const [recaptchaToken, setRecaptchaToken] = useState("");
-  const schema = yup
-    .object({
-      fullName: yup.string().required("Please enter your name"),
-      email: yup
-        .string()
-        .email("Please enter a valid email address.")
-        .required("Please enter your email address."),
-      description: yup.string().required("Please enter your message."),
-      subject: yup.string().required("Please enter your subject."),
-    })
-    .required();
 
   const {
     register,
@@ -82,7 +83,7 @@ const ContactUsComponent = () => {
 
   return (
     <>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <section className=" text-sealBrown font-mulish w-full -mt-8 bg-whiteSmoke ">
         <div className="relative bg-[#B70569]  ">
           <div className="bg-[rgba(0,0,0,0.35)] pt-22 pb-14 md:pt-[132px] md:pb-[100px] w-full flex items-center justify-center">

@@ -66,12 +66,9 @@ const HomePage = () => {
                         {activity.description}
                       </p>
                     </div>
-                    <Link
-                      to={url}
-                      className="flex items-center gap-2 text-[#B70569] group-hover:text-white font-medium transition-colors duration-200"
-                    >
+                    <span className="flex items-center gap-2 text-[#B70569] group-hover:text-white font-medium transition-colors duration-200">
                       Learn more <FaArrowRight />
-                    </Link>
+                    </span>
                   </div>
                 </Link>
               );

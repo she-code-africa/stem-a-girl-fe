@@ -13,7 +13,7 @@ const Header = () => {
           <img
             src={pixelatedStarIcon}
             alt="star icon"
-            fetchPriority="high"
+            fetchpriority="high"
             loading="eager"
             className="w-[8vw] max-w-[77px] min-w-[40px]"
           />
@@ -32,7 +32,7 @@ const Header = () => {
           <img
             src={pixelatedVideoGameIcon}
             alt="video game icon"
-            fetchPriority="high"
+            fetchpriority="high"
             loading="eager"
             className="absolute -top-[3.2rem] right-[4.2rem] w-[8vw] max-w-[120px] min-w-[60px]"
           />
@@ -40,7 +40,7 @@ const Header = () => {
           <img
             src={"/homepage-hero-image.webp"}
             alt="hero"
-            fetchPriority="high"
+            fetchpriority="high"
             loading="eager"
             className=" max-h-[70vh] w-[450px] object-contain"
           />

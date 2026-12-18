@@ -2,7 +2,7 @@ import React, { useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import * as yup from "yup";
-import { toast, ToastContainer } from "react-toastify";
+import { toast } from "react-toastify";
 import { makeEnquiry } from "../../services/mutations";
 import { useMutation } from "@tanstack/react-query";
 import { PrimaryInput } from "../index";
@@ -83,7 +83,7 @@ const ContactUsComponent = () => {
 
   return (
     <>
-      <ToastContainer />
+      {/* <ToastContainer /> */}
       <section className=" text-sealBrown font-mulish w-full -mt-8 bg-whiteSmoke ">
         <div className="relative bg-[#B70569]  ">
           <div className="bg-[rgba(0,0,0,0.35)] pt-22 pb-14 md:pt-[132px] md:pb-[100px] w-full flex items-center justify-center">
